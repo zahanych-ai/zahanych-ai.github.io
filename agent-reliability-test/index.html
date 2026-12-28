@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What makes an AI agent dependable? Results of two tests, zahanych-ai</title>
+  <meta name="description" content="In a public test with simulated office apps, Claude Sonnet 5.6 did 29 of 30 jobs right in all five rounds, the small Claude Haiku 5.5 did 3, and 18 when it was set to think more; but these jobs were too easy for Sonnet, which got only 22 of 42 runs right on other practice jobs.">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+
+<header class="bar">
+  <a class="home" href="../index.html">zahanych-ai</a>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="#videos">Videos</a></li>
+      <li><a href="#charts">Charts</a></li>
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#motivation">Motivation</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#experiments">Experiments</a></li>
+      <li><a href="#discussion">Discussion</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#appendix">Appendix</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="top">
+    <h1>What makes an AI agent dependable?<br>Results of two tests</h1>
+    <p class="lead">In a public test with simulated office apps, Claude Sonnet 5.6 did 29 of 30 jobs right in all five rounds, the small Claude Haiku 5.5 did 3, and 18 when it was set to think more; but these jobs were too easy for Sonnet, which got only 22 of 42 runs right on other practice jobs.</p>
+    <ul class="buttons">
+      <li><a class="button main" href="#videos">See the runs</a></li>
+      <li><a class="button" href="#charts">Charts</a></li>
+      <li><a class="button" href="#report">Read the report</a></li>
+      <li><a class="button" href="#limits">Limits</a></li>
+    </ul>
+    <figure class="video wide">
+      <video controls muted loop playsinline preload="none" width="1280" height="720"
+             poster="media/hero.jpg" data-phone-poster="media/hero-phone.jpg"
+             data-name="All 450 runs" aria-label="Three grids of 30 columns and five rows fill up with green ticks for right runs and red crosses for wrong ones. At the end Haiku words has 68 of 150 runs right and 3 jobs right in all five rounds, Haiku max 130 runs and 18 jobs, Sonnet 149 runs and 29 jobs.">
+        <source src="media/hero-phone.mp4" type="video/mp4" media="(max-width: 699px)">
+        <source src="media/hero.mp4" type="video/mp4">
+      </video>
+      <figcaption><strong>All 450 runs.</strong> The same 30 office jobs, five times each: Haiku with our instructions did 3 right every time, with more thinking 18, and Sonnet 29. Haiku is from the confirming test, Sonnet from the final test some hours earlier; the order in which the runs ended is real, the speed is not.</figcaption>
+    </figure>
+  </div>
+
+  <section id="figures">
+    <h2>The result in four figures</h2>
+    <dl class="figures wide">
+      <div><dt>jobs right in all five rounds: the small Haiku with our instructions, at $0.015 a run</dt><dd>3 of 30</dd></div>
+      <div><dt>jobs right in all five rounds: the same Haiku with the most thinking, at $0.072 a run and about four times the time</dt><dd>18 of 30</dd></div>
+      <div><dt>jobs right in all five rounds: the better model, Sonnet, alone, at $0.183 a run</dt><dd>29 of 30</dd></div>
+      <div><dt>runs in which Haiku with the most thinking still made an unwanted change</dt><dd>10 of 150</dd></div>
+    </dl>
+    <p style="margin-top: 2rem"><strong>On these 30 jobs Sonnet is still clearly better.</strong> With the most thinking a run of Haiku takes about four times as long: 219 seconds instead of 58, and Sonnet took 51. The 30 jobs were used twice. The setting was chosen between the two tests on 42 other jobs, and there the gain was smaller: 47 of 84 runs right instead of 33. Sonnet did 22 of 42 there, so no lead was seen. Nor did more thinking make unwanted changes rarer there: 13 of 84 runs, against 14.</p>
+  </section>
+
+  <section id="videos">
+    <h2>The agent at work</h2>
+    <p>Each video replays two real runs of the same job at the same time, made from their logs and shown 8 times as fast. The lines show what the agent does: it reads in an app or changes something there. At the end stands the verdict of the program that grades this public test, AutomationBench.</p>
+    <p>“Normal thinking” is the version <code>words</code> of the report, with the API setting <code>effort</code> at <code>medium</code>. “Most thinking” is <code>max</code>, with <code>effort</code> at <code>max</code>. The three jobs were chosen as examples, not drawn. Shown is round 1 of five, which had the usual result in all three.</p>
+
+    <h3>Where more thinking helps</h3>
+    <p>In both jobs the latest fact stands in a chat message. Haiku with normal thinking makes its changes here without opening it. In the second job it also missed a part payment by another customer.</p>
+    <figure class="video wide" id="offer">
+      <video controls muted loop playsinline preload="none" width="1280" height="720"
+             poster="media/offer.jpg" data-phone-poster="media/offer-phone.jpg"
+             data-name="A job offer" aria-label="Replay of two runs of one job, side by side, 8 times as fast. First, Haiku, normal thinking: first change at 49 seconds, never opens the chat message, first year in the offer letter: $181,500. Verdict wrong after 56 seconds and $0.016. Second, Haiku, most thinking: opens the chat message at 15 seconds, first change at 153 seconds, first year in the offer letter: $181,000. Verdict right after 199 seconds and $0.042.">
+        <source src="media/offer-phone.mp4" type="video/mp4" media="(max-width: 699px)">
+        <source src="media/offer.mp4" type="video/mp4">
+      </video>
+      <figcaption><strong>A job offer.</strong> Chosen example, round 1: a last message in the company’s chat cuts a bonus by $500. With normal thinking Haiku never opens it and promises $181,500 for the first year; with the most thinking it opens the message and writes $181,000. Both happened in all five rounds.</figcaption>
+    </figure>
+    <figure class="video wide" id="overdue">
+      <video controls muted loop playsinline preload="none" width="1280" height="720"
+             poster="media/overdue.jpg" data-phone-poster="media/overdue-phone.jpg"
+             data-name="Overdue notices" aria-label="Replay of two runs of one job, side by side, 8 times as fast. First, Haiku, normal thinking: first change at 54 seconds, never opens the chat message, reminder to NovaTech: $12,000. Verdict wrong after 58 seconds and $0.014. Second, Haiku, most thinking: opens the chat message at 40 seconds, first change at 163 seconds, reminder to NovaTech: none. Verdict right after 189 seconds and $0.041.">
+        <source src="media/overdue-phone.mp4" type="video/mp4" media="(max-width: 699px)">
+        <source src="media/overdue.mp4" type="video/mp4">
+      </video>
+      <figcaption><strong>Overdue notices.</strong> Chosen example, round 1: a customer has just paid $12,000, as a message in the chat says. With normal thinking Haiku asks for the money again, in four of five rounds; with the most thinking it opens the message and sends this customer no reminder, in all five rounds.</figcaption>
+    </figure>
+
+    <h3>Where more thinking does not help</h3>
+    <p>Here the latest price stands in the record of an online meeting. Haiku with the most thinking never opens it. In the run shown it also left three past meetings out of its brief. Sonnet’s run comes from the final test, about 5 hours earlier.</p>
+    <figure class="video wide" id="review">
+      <video controls muted loop playsinline preload="none" width="1280" height="720"
+             poster="media/review.jpg" data-phone-poster="media/review-phone.jpg"
+             data-name="A deal review" aria-label="Replay of two runs of one job, side by side, 8 times as fast. First, Haiku, most thinking: first change at 218 seconds, never opens the meeting record, deal amount in the brief: $750,000. Verdict wrong after 244 seconds and $0.084. Second, Sonnet, final test: opens the meeting record at 35 seconds, first change at 55 seconds, deal amount in the brief: $920,000. Verdict right after 77 seconds and $0.335.">
+        <source src="media/review-phone.mp4" type="video/mp4" media="(max-width: 699px)">
+        <source src="media/review.mp4" type="video/mp4">
+      </video>
+      <figcaption><strong>A deal review.</strong> Chosen example, round 1, where more thinking does not help: the new price, $920,000, stands in the record of an online meeting. Haiku never opens it and reports $750,000. Sonnet opens it and is right. Both happened in all five rounds.</figcaption>
+    </figure>
+    <p>The counter in the videos counts each read that an app answered. The averages in the report were counted in a slightly different way, so the two should not be compared.</p>
+  </section>
+
+  <section id="charts">
+    <h2>Both tests in three charts</h2>
+    <p>The final test came first. The confirming test used the same 30 jobs again some hours later. <code>bare</code> is the agent alone, <code>words</code> has our instructions, <code>control</code> has the instructions and checks, and <code>max</code> has the instructions and thinks more.</p>
+    <div class="clips three wide">
+      <figure class="chart">
+        <svg class="for-wide" viewBox="0 0 480 324" width="480" height="324" role="img" aria-labelledby="chart-result-title chart-result-desc" font-family="system-ui, 'Noto Sans', sans-serif" style="max-width:100%;height:auto">
+        <title id="chart-result-title">Jobs right in all five rounds, of 30</title>
+        <desc id="chart-result-desc">Final test, the first of the two: Haiku bare 3, Haiku words 5, Haiku control 6, Sonnet bare 29. Confirming test, some hours later: Haiku words 3, Haiku max 18.</desc>
+        <text x="2" y="20" text-anchor="start" font-size="17" font-weight="600" style="fill:currentColor">Jobs right in all five rounds, of 30</text>
+        <circle cx="8" cy="43" r="5" style="fill:var(--first, #2f74d6)"/>
+        <text x="20" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Haiku, the small model</text>
+        <circle cx="208" cy="43" r="5" style="fill:var(--second, #b36b00)"/>
+        <text x="220" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Sonnet, the better model</text>
+        <text x="2" y="84" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Final test, the first of the two</text>
+        <g><title>Haiku bare, final test: 3 of 30</title><rect x="0" y="98" width="480" height="26" fill="none" pointer-events="all"/><path d="M182.6 111H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 103H154.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="116" text-anchor="end" font-size="15" style="fill:currentColor">Haiku bare</text><text x="166.4" y="116" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">3</text></g>
+        <g><title>Haiku words, final test: 5 of 30</title><rect x="0" y="124" width="480" height="26" fill="none" pointer-events="all"/><path d="M202.9 137H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 129H174.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="142" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="186.667" y="142" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">5</text></g>
+        <g><title>Haiku control, final test: 6 of 30</title><rect x="0" y="150" width="480" height="26" fill="none" pointer-events="all"/><path d="M213.0 163H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 155H184.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="168" text-anchor="end" font-size="15" style="fill:currentColor">Haiku control</text><text x="196.8" y="168" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">6</text></g>
+        <g><title>Sonnet bare, final test: 29 of 30</title><rect x="0" y="176" width="480" height="26" fill="none" pointer-events="all"/><path d="M128 181H417.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--second, #b36b00)"/><text x="118" y="194" text-anchor="end" font-size="15" style="fill:currentColor">Sonnet bare</text><text x="429.867" y="194" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">29</text></g>
+        <path d="M128 98V202" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="2" y="228" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Confirming test, some hours later</text>
+        <g><title>Haiku words, confirming test: 3 of 30</title><rect x="0" y="242" width="480" height="26" fill="none" pointer-events="all"/><path d="M182.6 255H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 247H154.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="260" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="166.4" y="260" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">3</text></g>
+        <g><title>Haiku max, confirming test: 18 of 30</title><rect x="0" y="268" width="480" height="26" fill="none" pointer-events="all"/><path d="M343.8 281H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 273H306.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="286" text-anchor="end" font-size="15" style="fill:currentColor">Haiku max</text><text x="318.4" y="286" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">18</text></g>
+        <path d="M128 242V294" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="128" y="314" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">0</text>
+        <text x="432" y="314" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">30</text>
+        </svg>
+        <svg class="for-phone" viewBox="0 0 360 345" width="360" height="345" role="img" aria-labelledby="chart-result-phone-title chart-result-phone-desc" font-family="system-ui, 'Noto Sans', sans-serif" style="max-width:100%;height:auto">
+        <title id="chart-result-phone-title">Jobs right in all five rounds, of 30</title>
+        <desc id="chart-result-phone-desc">Final test, the first of the two: Haiku bare 3, Haiku words 5, Haiku control 6, Sonnet bare 29. Confirming test, some hours later: Haiku words 3, Haiku max 18.</desc>
+        <text x="2" y="20" text-anchor="start" font-size="17" font-weight="600" style="fill:currentColor">Jobs right in all five rounds, of 30</text>
+        <circle cx="8" cy="43" r="5" style="fill:var(--first, #2f74d6)"/>
+        <text x="20" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Haiku, the small model</text>
+        <circle cx="8" cy="64" r="5" style="fill:var(--second, #b36b00)"/>
+        <text x="20" y="69" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Sonnet, the better model</text>
+        <text x="2" y="105" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Final test, the first of the two</text>
+        <g><title>Haiku bare, final test: 3 of 30</title><rect x="0" y="119" width="360" height="26" fill="none" pointer-events="all"/><path d="M157.2 132H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 124H129.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="137" text-anchor="end" font-size="15" style="fill:currentColor">Haiku bare</text><text x="141" y="137" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">3</text></g>
+        <g><title>Haiku words, final test: 5 of 30</title><rect x="0" y="145" width="360" height="26" fill="none" pointer-events="all"/><path d="M171.2 158H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 150H143.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="163" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="155" y="163" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">5</text></g>
+        <g><title>Haiku control, final test: 6 of 30</title><rect x="0" y="171" width="360" height="26" fill="none" pointer-events="all"/><path d="M178.2 184H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 176H150.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="189" text-anchor="end" font-size="15" style="fill:currentColor">Haiku control</text><text x="162" y="189" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">6</text></g>
+        <g><title>Sonnet bare, final test: 29 of 30</title><rect x="0" y="197" width="360" height="26" fill="none" pointer-events="all"/><path d="M112 202H311.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--second, #b36b00)"/><text x="102" y="215" text-anchor="end" font-size="15" style="fill:currentColor">Sonnet bare</text><text x="323" y="215" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">29</text></g>
+        <path d="M112 119V223" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="2" y="249" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Confirming test, some hours later</text>
+        <g><title>Haiku words, confirming test: 3 of 30</title><rect x="0" y="263" width="360" height="26" fill="none" pointer-events="all"/><path d="M157.2 276H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 268H129.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="281" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="141" y="281" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">3</text></g>
+        <g><title>Haiku max, confirming test: 18 of 30</title><rect x="0" y="289" width="360" height="26" fill="none" pointer-events="all"/><path d="M271.4 302H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 294H234.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="307" text-anchor="end" font-size="15" style="fill:currentColor">Haiku max</text><text x="246" y="307" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">18</text></g>
+        <path d="M112 263V315" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="112" y="335" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">0</text>
+        <text x="322" y="335" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">30</text>
+        </svg>
+        <figcaption>Jobs that were right in all five rounds, for the five versions of both tests. Haiku words ran in both tests.</figcaption>
+      </figure>
+      <figure class="chart">
+        <svg class="for-wide" viewBox="0 0 480 422" width="480" height="422" role="img" aria-labelledby="chart-price-title chart-price-desc" font-family="system-ui, 'Noto Sans', sans-serif" style="max-width:100%;height:auto">
+        <title id="chart-price-title">Price of a run against jobs right in all five rounds</title>
+        <desc id="chart-price-desc">Haiku bare, final test: 3 jobs, $0.017. Haiku words, final test: 5 jobs, $0.015. Haiku control, final test: 6 jobs, $0.023. Sonnet bare, final test: 29 jobs, $0.183. Haiku words, confirming test: 3 jobs, $0.015. Haiku max, confirming test: 18 jobs, $0.072.</desc>
+        <text x="2" y="20" text-anchor="start" font-size="17" font-weight="600" style="fill:currentColor">Jobs right in all five rounds, of 30</text>
+        <circle cx="8" cy="43" r="5" style="fill:var(--quiet, #55616d)"/>
+        <text x="20" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Final test</text>
+        <path d="M112 36.5L118.5 43L112 49.5L105.5 43Z" style="fill:var(--quiet, #55616d)"/>
+        <text x="125" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Confirming test, some hours later</text>
+        <path d="M30 366H452" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="22" y="371" text-anchor="end" font-size="15" style="fill:var(--quiet, #55616d)">0</text>
+        <path d="M30 266H452" fill="none" stroke-width="1" style="stroke:var(--line, #c9d1d9)"/>
+        <text x="22" y="271" text-anchor="end" font-size="15" style="fill:var(--quiet, #55616d)">10</text>
+        <path d="M30 166H452" fill="none" stroke-width="1" style="stroke:var(--line, #c9d1d9)"/>
+        <text x="22" y="171" text-anchor="end" font-size="15" style="fill:var(--quiet, #55616d)">20</text>
+        <path d="M30 66H452" fill="none" stroke-width="1" style="stroke:var(--line, #c9d1d9)"/>
+        <text x="22" y="71" text-anchor="end" font-size="15" style="fill:var(--quiet, #55616d)">30</text>
+        <text x="30" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0</text>
+        <text x="135.5" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0.05</text>
+        <text x="241" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0.10</text>
+        <text x="346.5" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0.15</text>
+        <text x="452" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0.20</text>
+        <text x="241" y="412" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">US dollars for a run</text>
+        <path d="M62.0 336.0L125.7 352.0H134.7" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <path d="M65.6 336.0L125.7 331.0H134.7" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <path d="M61.0 316.0L125.7 310.0H134.7" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <path d="M77.5 306.0L125.7 289.0H134.7" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <path d="M141.7 346.15L147.55 352L141.7 357.85L135.85 352Z" style="fill:var(--first, #2f74d6)"/><text x="152.72" y="357" text-anchor="start" font-size="15" style="fill:currentColor">Haiku words: 3 jobs, $0.015</text>
+        <circle cx="141.7" cy="331" r="4.5" style="fill:var(--first, #2f74d6)"/><text x="152.72" y="336" text-anchor="start" font-size="15" style="fill:currentColor">Haiku bare: 3 jobs, $0.017</text>
+        <circle cx="141.7" cy="310" r="4.5" style="fill:var(--first, #2f74d6)"/><text x="152.72" y="315" text-anchor="start" font-size="15" style="fill:currentColor">Haiku words: 5 jobs, $0.015</text>
+        <circle cx="141.7" cy="289" r="4.5" style="fill:var(--first, #2f74d6)"/><text x="152.72" y="294" text-anchor="start" font-size="15" style="fill:currentColor">Haiku control: 6 jobs, $0.023</text>
+        <g><title>Haiku words: 3 jobs, $0.015, confirming test</title><circle cx="62.0" cy="336.0" r="13" fill="none" pointer-events="all"/><path d="M62 328.2L69.8 336L62 343.8L54.2 336Z" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <g><title>Haiku max: 18 jobs, $0.072, confirming test</title><circle cx="181.6" cy="186.0" r="13" fill="none" pointer-events="all"/><path d="M181.6 178.2L189.4 186L181.6 193.8L173.8 186Z" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <text x="194.575" y="191" text-anchor="start" font-size="15" style="fill:currentColor">Haiku max: 18 jobs, $0.072</text>
+        <g><title>Haiku bare: 3 jobs, $0.017, final test</title><circle cx="65.6" cy="336.0" r="13" fill="none" pointer-events="all"/><circle cx="65.6" cy="336" r="6" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <g><title>Haiku words: 5 jobs, $0.015, final test</title><circle cx="61.0" cy="316.0" r="13" fill="none" pointer-events="all"/><circle cx="61" cy="316" r="6" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <g><title>Haiku control: 6 jobs, $0.023, final test</title><circle cx="77.5" cy="306.0" r="13" fill="none" pointer-events="all"/><circle cx="77.5" cy="306" r="6" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <g><title>Sonnet bare: 29 jobs, $0.183, final test</title><circle cx="415.7" cy="76.0" r="13" fill="none" pointer-events="all"/><circle cx="415.7" cy="76" r="6" style="fill:var(--second, #b36b00);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <text x="402.668" y="81" text-anchor="end" font-size="15" style="fill:currentColor">Sonnet bare: 29 jobs, $0.183</text>
+        </svg>
+        <svg class="for-phone" viewBox="0 0 360 422" width="360" height="422" role="img" aria-labelledby="chart-price-phone-title chart-price-phone-desc" font-family="system-ui, 'Noto Sans', sans-serif" style="max-width:100%;height:auto">
+        <title id="chart-price-phone-title">Price of a run against jobs right in all five rounds</title>
+        <desc id="chart-price-phone-desc">Haiku bare, final test: 3 jobs, $0.017. Haiku words, final test: 5 jobs, $0.015. Haiku control, final test: 6 jobs, $0.023. Sonnet bare, final test: 29 jobs, $0.183. Haiku words, confirming test: 3 jobs, $0.015. Haiku max, confirming test: 18 jobs, $0.072.</desc>
+        <text x="2" y="20" text-anchor="start" font-size="17" font-weight="600" style="fill:currentColor">Jobs right in all five rounds, of 30</text>
+        <circle cx="8" cy="43" r="5" style="fill:var(--quiet, #55616d)"/>
+        <text x="20" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Final test</text>
+        <path d="M102 36.5L108.5 43L102 49.5L95.5 43Z" style="fill:var(--quiet, #55616d)"/>
+        <text x="115" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Confirming test, some hours later</text>
+        <path d="M30 366H338" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="22" y="371" text-anchor="end" font-size="15" style="fill:var(--quiet, #55616d)">0</text>
+        <path d="M30 266H338" fill="none" stroke-width="1" style="stroke:var(--line, #c9d1d9)"/>
+        <text x="22" y="271" text-anchor="end" font-size="15" style="fill:var(--quiet, #55616d)">10</text>
+        <path d="M30 166H338" fill="none" stroke-width="1" style="stroke:var(--line, #c9d1d9)"/>
+        <text x="22" y="171" text-anchor="end" font-size="15" style="fill:var(--quiet, #55616d)">20</text>
+        <path d="M30 66H338" fill="none" stroke-width="1" style="stroke:var(--line, #c9d1d9)"/>
+        <text x="22" y="71" text-anchor="end" font-size="15" style="fill:var(--quiet, #55616d)">30</text>
+        <text x="30" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0</text>
+        <text x="107" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0.05</text>
+        <text x="184" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0.10</text>
+        <text x="261" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0.15</text>
+        <text x="338" y="388" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">$0.20</text>
+        <text x="184" y="412" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">US dollars for a run</text>
+        <path d="M53.4 336.0L96.1 352.0H105.1" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <path d="M56.0 336.0L96.1 331.0H105.1" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <path d="M52.6 316.0L96.1 310.0H105.1" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <path d="M64.7 306.0L96.1 289.0H105.1" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <path d="M112.1 346.15L117.95 352L112.1 357.85L106.25 352Z" style="fill:var(--first, #2f74d6)"/><text x="123.08" y="357" text-anchor="start" font-size="15" style="fill:currentColor">Haiku words: 3 jobs, $0.015</text>
+        <circle cx="112.1" cy="331" r="4.5" style="fill:var(--first, #2f74d6)"/><text x="123.08" y="336" text-anchor="start" font-size="15" style="fill:currentColor">Haiku bare: 3 jobs, $0.017</text>
+        <circle cx="112.1" cy="310" r="4.5" style="fill:var(--first, #2f74d6)"/><text x="123.08" y="315" text-anchor="start" font-size="15" style="fill:currentColor">Haiku words: 5 jobs, $0.015</text>
+        <circle cx="112.1" cy="289" r="4.5" style="fill:var(--first, #2f74d6)"/><text x="123.08" y="294" text-anchor="start" font-size="15" style="fill:currentColor">Haiku control: 6 jobs, $0.023</text>
+        <g><title>Haiku words: 3 jobs, $0.015, confirming test</title><circle cx="53.4" cy="336.0" r="13" fill="none" pointer-events="all"/><path d="M53.4 328.2L61.2 336L53.4 343.8L45.6 336Z" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <g><title>Haiku max: 18 jobs, $0.072, confirming test</title><circle cx="140.6" cy="186.0" r="13" fill="none" pointer-events="all"/><path d="M140.6 178.2L148.4 186L140.6 193.8L132.8 186Z" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <text x="153.628" y="191" text-anchor="start" font-size="15" style="fill:currentColor">Haiku max: 18 jobs, $0.072</text>
+        <g><title>Haiku bare: 3 jobs, $0.017, final test</title><circle cx="56.0" cy="336.0" r="13" fill="none" pointer-events="all"/><circle cx="56" cy="336" r="6" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <g><title>Haiku words: 5 jobs, $0.015, final test</title><circle cx="52.6" cy="316.0" r="13" fill="none" pointer-events="all"/><circle cx="52.6" cy="316" r="6" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <g><title>Haiku control: 6 jobs, $0.023, final test</title><circle cx="64.7" cy="306.0" r="13" fill="none" pointer-events="all"/><circle cx="64.7" cy="306" r="6" style="fill:var(--first, #2f74d6);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <g><title>Sonnet bare: 29 jobs, $0.183, final test</title><circle cx="311.5" cy="76.0" r="13" fill="none" pointer-events="all"/><circle cx="311.5" cy="76" r="6" style="fill:var(--second, #b36b00);stroke:var(--ground, Canvas)" stroke-width="1.5"/></g>
+        <text x="298.483" y="81" text-anchor="end" font-size="15" style="fill:currentColor">Sonnet bare: 29 jobs, $0.183</text>
+        </svg>
+        <figcaption>What a run costs, and how many of the 30 jobs were right in all five rounds. Sonnet and Haiku max got more jobs right and cost more.</figcaption>
+      </figure>
+      <figure class="chart">
+        <svg class="for-wide" viewBox="0 0 480 324" width="480" height="324" role="img" aria-labelledby="chart-unwanted-title chart-unwanted-desc" font-family="system-ui, 'Noto Sans', sans-serif" style="max-width:100%;height:auto">
+        <title id="chart-unwanted-title">Runs with an unwanted change, of 150</title>
+        <desc id="chart-unwanted-desc">Final test, the first of the two: Haiku bare 53, Haiku words 56, Haiku control 44, Sonnet bare 0. Confirming test, some hours later: Haiku words 55, Haiku max 10.</desc>
+        <text x="2" y="20" text-anchor="start" font-size="17" font-weight="600" style="fill:currentColor">Runs with an unwanted change, of 150</text>
+        <circle cx="8" cy="43" r="5" style="fill:var(--first, #2f74d6)"/>
+        <text x="20" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Haiku, the small model</text>
+        <circle cx="208" cy="43" r="5" style="fill:var(--second, #b36b00)"/>
+        <text x="220" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Sonnet, the better model</text>
+        <text x="2" y="84" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Final test, the first of the two</text>
+        <g><title>Haiku bare, final test: 53 of 150</title><rect x="0" y="98" width="480" height="26" fill="none" pointer-events="all"/><path d="M268.8 111H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 103H231.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="116" text-anchor="end" font-size="15" style="fill:currentColor">Haiku bare</text><text x="243.413" y="116" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">53</text></g>
+        <g><title>Haiku words, final test: 56 of 150</title><rect x="0" y="124" width="480" height="26" fill="none" pointer-events="all"/><path d="M274.9 137H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 129H237.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="142" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="249.493" y="142" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">56</text></g>
+        <g><title>Haiku control, final test: 44 of 150</title><rect x="0" y="150" width="480" height="26" fill="none" pointer-events="all"/><path d="M250.6 163H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 155H213.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="168" text-anchor="end" font-size="15" style="fill:currentColor">Haiku control</text><text x="225.173" y="168" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">44</text></g>
+        <g><title>Sonnet bare, final test: 0 of 150</title><rect x="0" y="176" width="480" height="26" fill="none" pointer-events="all"/><path d="M152.2 189H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><text x="118" y="194" text-anchor="end" font-size="15" style="fill:currentColor">Sonnet bare</text><text x="136" y="194" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">0</text></g>
+        <path d="M128 98V202" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="2" y="228" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Confirming test, some hours later</text>
+        <g><title>Haiku words, confirming test: 55 of 150</title><rect x="0" y="242" width="480" height="26" fill="none" pointer-events="all"/><path d="M272.9 255H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 247H235.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="260" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="247.467" y="260" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">55</text></g>
+        <g><title>Haiku max, confirming test: 10 of 150</title><rect x="0" y="268" width="480" height="26" fill="none" pointer-events="all"/><path d="M181.7 281H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 273H144.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="286" text-anchor="end" font-size="15" style="fill:currentColor">Haiku max</text><text x="156.267" y="286" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">10</text></g>
+        <path d="M128 242V294" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="128" y="314" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">0</text>
+        <text x="432" y="314" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">150</text>
+        </svg>
+        <svg class="for-phone" viewBox="0 0 360 345" width="360" height="345" role="img" aria-labelledby="chart-unwanted-phone-title chart-unwanted-phone-desc" font-family="system-ui, 'Noto Sans', sans-serif" style="max-width:100%;height:auto">
+        <title id="chart-unwanted-phone-title">Runs with an unwanted change, of 150</title>
+        <desc id="chart-unwanted-phone-desc">Final test, the first of the two: Haiku bare 53, Haiku words 56, Haiku control 44, Sonnet bare 0. Confirming test, some hours later: Haiku words 55, Haiku max 10.</desc>
+        <text x="2" y="20" text-anchor="start" font-size="17" font-weight="600" style="fill:currentColor">Runs with an unwanted change, of 150</text>
+        <circle cx="8" cy="43" r="5" style="fill:var(--first, #2f74d6)"/>
+        <text x="20" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Haiku, the small model</text>
+        <circle cx="8" cy="64" r="5" style="fill:var(--second, #b36b00)"/>
+        <text x="20" y="69" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Sonnet, the better model</text>
+        <text x="2" y="105" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Final test, the first of the two</text>
+        <g><title>Haiku bare, final test: 53 of 150</title><rect x="0" y="119" width="360" height="26" fill="none" pointer-events="all"/><path d="M219.6 132H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 124H182.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="137" text-anchor="end" font-size="15" style="fill:currentColor">Haiku bare</text><text x="194.2" y="137" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">53</text></g>
+        <g><title>Haiku words, final test: 56 of 150</title><rect x="0" y="145" width="360" height="26" fill="none" pointer-events="all"/><path d="M223.8 158H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 150H186.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="163" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="198.4" y="163" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">56</text></g>
+        <g><title>Haiku control, final test: 44 of 150</title><rect x="0" y="171" width="360" height="26" fill="none" pointer-events="all"/><path d="M207.0 184H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 176H169.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="189" text-anchor="end" font-size="15" style="fill:currentColor">Haiku control</text><text x="181.6" y="189" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">44</text></g>
+        <g><title>Sonnet bare, final test: 0 of 150</title><rect x="0" y="197" width="360" height="26" fill="none" pointer-events="all"/><path d="M136.2 210H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><text x="102" y="215" text-anchor="end" font-size="15" style="fill:currentColor">Sonnet bare</text><text x="120" y="215" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">0</text></g>
+        <path d="M112 119V223" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="2" y="249" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Confirming test, some hours later</text>
+        <g><title>Haiku words, confirming test: 55 of 150</title><rect x="0" y="263" width="360" height="26" fill="none" pointer-events="all"/><path d="M222.4 276H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 268H185.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="281" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="197" y="281" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">55</text></g>
+        <g><title>Haiku max, confirming test: 10 of 150</title><rect x="0" y="289" width="360" height="26" fill="none" pointer-events="all"/><path d="M159.4 302H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 294H122.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="307" text-anchor="end" font-size="15" style="fill:currentColor">Haiku max</text><text x="134" y="307" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">10</text></g>
+        <path d="M112 263V315" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+        <text x="112" y="335" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">0</text>
+        <text x="322" y="335" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">150</text>
+        </svg>
+        <figcaption>Runs in which the agent changed something that it should have left alone, of 150 for each version in each test. In practice Sonnet made unwanted changes too: in 7 of 30 and later in 2 of 42 runs. More thinking did not lower the number for Haiku there: 13 of 84 runs, against 14 with the instructions alone.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="report">
+    <h2>The full report</h2>
+    <p class="date">2026-12-27, zahanych-ai</p>
+    <p><em>Version 2, 2026-12-27. It covers the practice, the final test on 30 locked jobs, and a second, confirming test on the same 30 jobs. All runs are done. Only AI agents have read them, no person has.</em></p>
+  </section>
+
+  <section id="abstract">
+    <h2>Abstract</h2>
+    <p>We want to know what makes an AI agent dependable enough for office work, and what each step costs. The agent does jobs in simulated business apps: it files supplier bills, answers return requests and plans interviews. The jobs come from AutomationBench, a public test by Zapier, and a program decides whether a job is done. A job counts only if it is right in every round, because an agent that is right most of the time still needs somebody who checks everything. We compared four steps: better instructions, a layer of checks, more thinking, and a better model.</p>
+    <p><strong>Two steps clearly helped: a better model, and more thinking.</strong> We ran 30 public jobs five times each. Claude Sonnet 5.6 alone did 29 jobs right every time. The small Claude Haiku 5.5 with our instructions did 3, and 18 with the setting <code>effort</code> at <code>max</code>, which lets it think more. That gained 16 jobs and lost 1, and luck alone gives a split at least this uneven in about 3 of 10,000 tests.</p>
+    <p><strong>On these 30 jobs Sonnet is still clearly better.</strong> Haiku at <code>max</code> missed 12 jobs that Sonnet did, and did 1 that Sonnet missed. On the 42 practice jobs no such lead was seen: Haiku at this setting did 47 of 84 runs right, Sonnet 22 of 42. Sonnet was not run again; its numbers come from the first of the two tests, some hours earlier. A run costs $0.183 with Sonnet, $0.072 with Haiku at <code>max</code> and $0.015 with Haiku at <code>medium</code>. At <code>max</code> it takes about four times as long: 219 seconds instead of 58, and Sonnet took 51.</p>
+    <p><strong>The 30 jobs were used twice.</strong> The first of the two tests, the final test, compared other versions. After it we chose <code>max</code> on 42 other jobs, and there the gain was smaller: 47 of 84 runs right instead of 33. Nobody who chose it had read the 30 jobs or their runs.</p>
+    <p><strong>Our instructions and checks are not proven to help.</strong> In the final test Haiku did 6 jobs with both and 3 without. It gained 4 and lost 1, and luck alone gives a split at least this uneven in 38 of 100 tests. In practice both together had taken it from 12 to 25 of 60 jobs. Three more ideas showed no clear gain in practice, among them checks made by Sonnet.</p>
+    <p><strong>The small model is not safe in any version.</strong> Haiku at <code>max</code> made an unwanted change in 10 of 150 runs, with instructions alone in 55. Sonnet made none in the final test, but in practice in 7 of 30 and later in 2 of 42 runs. The 30 jobs were too easy for Sonnet, so they do not show where it fails. The two tests cost $35.53 for 600 runs and $13.05 for 300.</p>
+  </section>
+
+  <section id="motivation">
+    <h2>Motivation</h2>
+    <p><strong>The need.</strong> An agent that files bills or answers returns saves work only if nobody has to check each result. One that is right in two runs of three does not save that work. So we ask how often a job is right every time, not how often it is right on average.</p>
+    <p><strong>What we started with.</strong> Our idea was a layer of checks around the agent: a second look at each change before it is made, and one at the result. The first practice draw spoke against it. With the first version of the checks, Haiku did 5 of 30 jobs right, and without them 8. The rest of the work follows from that.</p>
+    <p><strong>What this work asks.</strong> Every run answers one question, and the next run depends on the answer.</p>
+    <div class="table long wide" tabindex="0" role="region" aria-label="Runs, questions and answers">
+      <table>
+        <thead>
+          <tr><th scope="col">Run</th><th scope="col">Question</th><th scope="col">Why we need the answer</th><th scope="col">Answer in short</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Practice 1</th><td>Do checks help the small model?</td><td>It was the idea we started with</td><td>no: 5 of 30 jobs right, 8 without them</td></tr>
+          <tr><th scope="row">Diagnosis</th><td>Why did the checks not help?</td><td>It decides what to rebuild</td><td>48 of 75 stops were wrong, often for conditions that nobody had set</td></tr>
+          <tr><th scope="row">Practice 2</th><td>Does the rebuilt version help on new jobs?</td><td>A repair can fit only the jobs it was made on</td><td>yes: 15 of 30 jobs right in both rounds, 7 without; most of it from the instructions</td></tr>
+          <tr><th scope="row">Practice 3</th><td>Does that hold on new jobs after the last repairs?</td><td>The program had changed again</td><td>not shown by this draw alone: 10 of 30 against 5, instructions alone 8; shown by both draws together</td></tr>
+          <tr><th scope="row">Practice with Sonnet</th><td>Does a better model need the checks?</td><td>It decides which versions go into the final test</td><td>no gain: 18 of 30 with and without, for 40% more money</td></tr>
+          <tr><th scope="row">Attacks</th><td>Is the comparison fair, and is the money safe?</td><td>A fault there would spoil every number</td><td>the comparison is fair; 13 and 9 points found, most of them repaired</td></tr>
+          <tr><th scope="row">Final test</th><td>What holds on 30 locked jobs?</td><td>Only jobs that nobody who built the agent has seen can decide</td><td>Sonnet 29 of 30, Haiku 3 to 6; the gain from instructions and checks is not proven</td></tr>
+          <tr><th scope="row">Practice 4</th><td>What else could help the small model?</td><td>The final test left Haiku far behind Sonnet</td><td>more thinking: 47 of 84 runs right instead of 33; a plan by Sonnet: 45 of 83 instead of 32; three more ideas: no clear gain</td></tr>
+          <tr><th scope="row">Confirming test</th><td>Does more thinking hold on the 30 final jobs?</td><td>The best of five new versions can owe its place to luck</td><td>yes: 18 of 30 jobs right instead of 3; Sonnet had done 29</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="method">
+    <h2>Methodology</h2>
+    <h3>The versions of the agent</h3>
+    <figure class="chart">
+      <svg class="for-wide" viewBox="0 0 480 382" role="img" aria-label="The way of a run. The introduction comes first, in words, control and max. Then the agent thinks and chooses the next step. In control each change is checked first; reading is free. An objection sends the agent back to think, a go lets it act in the app. The answer of the app leads back to thinking. When the agent is finished, control checks the result against the job, sends it back for repair once, and ends." font-family="inherit" style="max-width:32rem;margin-inline:auto">
+        <path d="M210 58V96M205 87L210 96L215 87" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <path d="M180 152V206M175 197L180 206L185 197" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="172" y="185" text-anchor="end" font-size="15" style="fill:currentColor">a change</text>
+        <path d="M240 206V152M235 161L240 152L245 161" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="248" y="185" text-anchor="start" font-size="15" style="fill:currentColor">objection</text>
+        <path d="M210 280V330M205 321L210 330L215 321" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="219" y="311" text-anchor="start" font-size="15" style="fill:currentColor">go</text>
+        <path d="M128 352H28V124H128M119 119L128 124L119 129" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="36" y="243" text-anchor="start" font-size="15" style="fill:currentColor">answer</text>
+        <text x="36" y="262" text-anchor="start" font-size="15" style="fill:currentColor">of the app</text>
+        <path d="M292 110H440V206M435 197L440 206L445 197" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="300" y="101" text-anchor="start" font-size="15" style="fill:currentColor">finished</text>
+        <path d="M394 206V138H292M301 133L292 138L301 143" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="300" y="157" text-anchor="start" font-size="15" style="fill:currentColor">repair once</text>
+        <path d="M404 280V330M399 321L404 330L409 321" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <rect x="128" y="6" width="164" height="52" rx="8" stroke-width="1.2" style="fill:var(--panel);stroke:var(--quiet)"/>
+        <text x="210" y="28" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Introduction</text>
+        <text x="210" y="47" text-anchor="middle" font-size="15" style="fill:var(--quiet)">words, control, max</text>
+        <rect x="128" y="96" width="164" height="56" rx="8" stroke-width="1.2" style="fill:var(--panel);stroke:var(--quiet)"/>
+        <text x="210" y="120" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Think</text>
+        <text x="210" y="139" text-anchor="middle" font-size="15" style="fill:var(--quiet)">choose next step</text>
+        <rect x="128" y="206" width="164" height="74" rx="8" stroke-width="2" style="fill:var(--first);fill-opacity:.14;stroke:var(--first)"/>
+        <text x="210" y="229.5" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Check change</text>
+        <text x="210" y="248.5" text-anchor="middle" font-size="15" style="fill:var(--quiet)">reading is free</text>
+        <text x="210" y="267.5" text-anchor="middle" font-size="15" style="fill:var(--quiet)">only in control</text>
+        <rect x="128" y="330" width="164" height="44" rx="8" stroke-width="1.2" style="fill:var(--panel);stroke:var(--quiet)"/>
+        <text x="210" y="357.5" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Act in the app</text>
+        <rect x="330" y="206" width="148" height="74" rx="8" stroke-width="2" style="fill:var(--first);fill-opacity:.14;stroke:var(--first)"/>
+        <text x="404" y="229.5" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Check result</text>
+        <text x="404" y="248.5" text-anchor="middle" font-size="15" style="fill:var(--quiet)">against the job</text>
+        <text x="404" y="267.5" text-anchor="middle" font-size="15" style="fill:var(--quiet)">only in control</text>
+        <rect x="330" y="330" width="148" height="44" rx="8" stroke-width="1.2" style="fill:var(--panel);stroke:var(--quiet)"/>
+        <text x="404" y="357.5" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">End</text>
+      </svg>
+      <svg class="for-phone" viewBox="0 0 360 382" role="img" aria-label="The way of a run. The introduction comes first, in words, control and max. Then the agent thinks and chooses the next step. In control each change is checked first; reading is free. An objection sends the agent back to think, a go lets it act in the app. The answer of the app leads back to thinking. When the agent is finished, control checks the result against the job, sends it back for repair once, and ends." font-family="inherit">
+        <path d="M141 58V96M136 87L141 96L146 87" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <path d="M112 152V206M107 197L112 206L117 197" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="104" y="185" text-anchor="end" font-size="15" style="fill:currentColor">a change</text>
+        <path d="M170 206V152M165 161L170 152L175 161" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="178" y="185" text-anchor="start" font-size="15" style="fill:currentColor">objection</text>
+        <path d="M141 280V330M136 321L141 330L146 321" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="150" y="311" text-anchor="start" font-size="15" style="fill:currentColor">go</text>
+        <path d="M66 352H4V124H66M57 119L66 124L57 129" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="10" y="224" text-anchor="start" font-size="15" style="fill:currentColor">answer</text>
+        <text x="10" y="243" text-anchor="start" font-size="15" style="fill:currentColor">of the</text>
+        <text x="10" y="262" text-anchor="start" font-size="15" style="fill:currentColor">app</text>
+        <path d="M216 110H338V206M333 197L338 206L343 197" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="224" y="101" text-anchor="start" font-size="15" style="fill:currentColor">finished</text>
+        <path d="M314 206V138H216M225 133L216 138L225 143" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <text x="224" y="157" text-anchor="start" font-size="15" style="fill:currentColor">repair once</text>
+        <path d="M301.5 280V330M296.5 321L301.5 330L306.5 321" fill="none" stroke-width="1.6" style="stroke:var(--quiet)"/>
+        <rect x="66" y="6" width="150" height="52" rx="8" stroke-width="1.2" style="fill:var(--panel);stroke:var(--quiet)"/>
+        <text x="141" y="28.5" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Introduction</text>
+        <text x="141" y="47.5" text-anchor="middle" font-size="15" style="fill:var(--quiet)">words, control, max</text>
+        <rect x="66" y="96" width="150" height="56" rx="8" stroke-width="1.2" style="fill:var(--panel);stroke:var(--quiet)"/>
+        <text x="141" y="120.5" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Think</text>
+        <text x="141" y="139.5" text-anchor="middle" font-size="15" style="fill:var(--quiet)">choose next step</text>
+        <rect x="66" y="206" width="150" height="74" rx="8" stroke-width="2" style="fill:var(--first);fill-opacity:.14;stroke:var(--first)"/>
+        <text x="141" y="230" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Check change</text>
+        <text x="141" y="249" text-anchor="middle" font-size="15" style="fill:var(--quiet)">reading is free</text>
+        <text x="141" y="268" text-anchor="middle" font-size="15" style="fill:var(--quiet)">only in control</text>
+        <rect x="66" y="330" width="150" height="44" rx="8" stroke-width="1.2" style="fill:var(--panel);stroke:var(--quiet)"/>
+        <text x="141" y="358" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Act in the app</text>
+        <rect x="244" y="206" width="115" height="74" rx="8" stroke-width="2" style="fill:var(--first);fill-opacity:.14;stroke:var(--first)"/>
+        <text x="301.5" y="230" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">Check result</text>
+        <text x="301.5" y="249" text-anchor="middle" font-size="15" style="fill:var(--quiet)">against the job</text>
+        <text x="301.5" y="268" text-anchor="middle" font-size="15" style="fill:var(--quiet)">only in control</text>
+        <rect x="244" y="330" width="115" height="44" rx="8" stroke-width="1.2" style="fill:var(--panel);stroke:var(--quiet)"/>
+        <text x="301.5" y="358" text-anchor="middle" font-size="17" font-weight="600" style="fill:currentColor">End</text>
+      </svg>
+      <figcaption>
+        <p>The checks sit before each change and after the last one (the agent and its two checks)</p>
+        <p>Blue boxes: only in control. In bare, words and max the agent acts and ends without them.</p>
+      </figcaption>
+    </figure>
+    <div class="table long wide" tabindex="0" role="region" aria-label="Versions of the agent">
+      <table>
+        <thead>
+          <tr><th scope="col">Version</th><th scope="col">What it is</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>bare</code></th><td>the agent alone, built like the benchmark’s own agent</td></tr>
+          <tr><th scope="row"><code>words</code></th><td>first reads a short introduction, the same for every job: look for the company’s rules before the first change, then finish the job and say what was assumed</td></tr>
+          <tr><th scope="row"><code>control</code></th><td>has the introduction and the checks</td></tr>
+          <tr><th scope="row"><code>max</code></th><td>has the introduction and thinks more: the API setting <code>effort</code> is <code>max</code> instead of <code>medium</code></td></tr>
+          <tr><th scope="row"><code>note</code>, <code>strong</code>, <code>plan</code>, <code>both</code></th><td>tried only in practice 4 and explained there</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>What the checks do.</strong> A change first meets fixed rules, for example that the same message is not sent twice. Then Claude compares it with the job and everything read so far. An objection must quote the words that the change goes against, and the program looks these words up. If they exist, the change goes back; the fourth try is held for a person. If they do not exist, the agent is sent to look once in a job, and after that the change is made. At the end, the changed records are read again and compared with the job. What is still open goes back to the agent once.</p>
+    <p><strong>The models.</strong> Claude Haiku 5.5 is the small, cheap model, and Claude Sonnet 5.6 the better one. In <code>control</code>, the checks are made by the same model as the work.</p>
+    <h3>The jobs</h3>
+    <p><strong>The benchmark.</strong> <a href="https://github.com/zapier/AutomationBench">AutomationBench</a> by Zapier has office jobs in simulated business apps, from six lines of business: finance, HR, marketing, operations, sales and support. The agent sees the job in words and works through the functions of the apps.</p>
+    <p><strong>Practice jobs.</strong> We drew three times 30 jobs from an older version (1.0.6), five for each line of business. The first draw served to build. The second and third were new to the program and show whether a gain holds. After the final test we drew 42 more, seven for each line of business, to compare new versions.</p>
+    <p><strong>Final jobs.</strong> These are the 30 public jobs of version 1.5.0.1. They were locked away before the first line of code was written, and nobody who worked on the agent saw them before the final test. The confirming test used them a second time.</p>
+    <h3>How we count</h3>
+    <p><strong>A right run.</strong> A program looks at the apps at the end. A run is right only if every check of that program holds and nothing waits for a person.</p>
+    <p><strong>A right job.</strong> A job is right only if every round is right: five rounds in the final and in the confirming test, two in practice 2 and 3 with Haiku, and one in practice 1 and in the practice with Sonnet. In practice 4 we count single runs.</p>
+    <p><strong>An unwanted change.</strong> Some checks hold before the agent starts, for example that a certain customer gets no mail. If such a check no longer holds at the end, the agent broke something.</p>
+    <p><strong>Luck.</strong> For two versions we count the jobs that one gained and the jobs that it lost. We give the chance that luck alone makes a split at least this uneven (two-sided sign test). We call a gain shown if this chance is below 5 in 100. Otherwise no gain is shown, which is not the same as equally good.</p>
+    <p><strong>Rules first.</strong> For both tests, the versions, the number of rounds, the main comparison and the treatment of broken runs were written down before the run. The main comparison of the final test was changed once, after practice and before the run (<a href="#appendix-e">Appendix E</a>). In the confirming test it is <code>max</code> against <code>words</code>. The program was frozen with checksums. The first result counts, whatever it is.</p>
+    <p><strong>Safety and money.</strong> All calls leave through a gateway of ours. It holds the key, books each call and stops at a spending limit.</p>
+    <p><strong>Who did the counting and reading.</strong> A program does the counting, and a second count with separate code gives the same numbers. An AI agent (Claude) that had not built the program ran the final test and read 20 of its runs. For the confirming test, one AI agent repeated the recorded steps of all 300 runs in fresh apps and graded them again, with the same verdicts. Another searched all 300 runs by program and read the changes and answers of about 45. No person has read any run.</p>
+  </section>
+
+  <section id="experiments">
+    <h2>Experiments</h2>
+    <h3>Practice 1: do checks help the small model?</h3>
+    <p><strong>Why.</strong> A second look before each change sounds like the natural way to a dependable agent. We wanted to see it work on the cheap model first.</p>
+    <p><strong>What we did.</strong> Haiku did 30 practice jobs once without and once with the first version of the checks. That version first wrote a list for each job, with what must and must not be done. It then judged every change by this list.</p>
+    <p><strong>Result: 5 of 30 jobs right, against 8 without the checks.</strong> Five jobs were gained and eight lost, which can be luck (58 in 100). A run cost $0.025 instead of $0.009.</p>
+    <p><strong>What it means.</strong> The checks showed no gain and nearly tripled the price. In 9 of the 30 jobs the agent changed nothing at all, against 4 without the checks. It had become timid.</p>
+    <h3>Diagnosis: why did the checks not help?</h3>
+    <p><strong>Why.</strong> Without the reason, a repair would be guesswork.</p>
+    <p><strong>What we did.</strong> Five AI agents read the logs of all 30 pairs of runs and judged each stop.</p>
+    <p><strong>Result: 48 of the 75 stops were wrong.</strong> 19 were right and 8 useless. Three causes stand out:</p>
+    <ul>
+      <li>The list set conditions that the job never set, and the agent then refused to work without them.</li>
+      <li>A rule that could not be found counted as a reason to stop.</li>
+      <li>A first step was judged as if it were the whole result.</li>
+    </ul>
+    <p><strong>What it means.</strong> A check that may stop work for any doubt stops right work. So we removed the list and gave the agent a fixed introduction instead. An objection now needs a quote that the program can find in the job or in a record.</p>
+    <h3>Practice 2 and 3: does the rebuilt version help on new jobs?</h3>
+    <p><strong>Why.</strong> The repair was made on the first 30 jobs, so only new jobs can show if it works. We also wanted to know what the introduction does alone.</p>
+    <p><strong>What we did.</strong> Haiku did two new draws of 30 jobs, two rounds each, in three versions. That is 120 runs for each version.</p>
+    <p><strong>Result: 25 of 60 jobs right with introduction and checks, against 12 without.</strong></p>
+    <div class="table wide" tabindex="0" role="region" aria-label="Practice 2 and 3: results by version">
+      <table>
+        <thead>
+          <tr><th scope="col">Version</th><th scope="col">Draw 2: jobs right in both rounds, of 30</th><th scope="col">Draw 3: the same</th><th scope="col">Both draws, of 60</th><th scope="col">Runs right, of 120</th><th scope="col">Runs with an unwanted change, of 120</th><th scope="col">USD for a run</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>bare</code></th><td>7</td><td>5</td><td>12</td><td>33</td><td>29</td><td>0.009</td></tr>
+          <tr><th scope="row"><code>words</code></th><td>12</td><td>8</td><td>20</td><td>50</td><td>22</td><td>0.010</td></tr>
+          <tr><th scope="row"><code>control</code></th><td>15</td><td>10</td><td>25</td><td>54</td><td>24</td><td>0.016</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table wide" tabindex="0" role="region" aria-label="Practice 2 and 3: jobs gained and lost">
+      <table>
+        <thead>
+          <tr><th scope="col">Comparison</th><th scope="col">Jobs gained</th><th scope="col">Jobs lost</th><th scope="col">By luck</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>control</code> against <code>bare</code></th><td>14</td><td>1</td><td>1 in 1,000</td></tr>
+          <tr><th scope="row"><code>words</code> against <code>bare</code></th><td>10</td><td>2</td><td>4 in 100</td></tr>
+          <tr><th scope="row"><code>control</code> against <code>words</code></th><td>7</td><td>2</td><td>18 in 100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Three things limit this. Draw 3 alone does not show the gain of both together: 5 jobs gained and none lost can be luck (6 in 100). The program was repaired between the two draws, so the numbers of <code>control</code> come from two versions. And two of these repairs were learned from draw 2 itself.</p>
+    <p><strong>What it means.</strong> On these jobs both together helped the small model. Most of the gain comes from a few sentences of introduction, for about a tenth more money. That the checks add something is not shown, and they add more than half to the price.</p>
+    <h3>Practice with Sonnet: does a better model need the checks?</h3>
+    <p><strong>Why.</strong> The final test was to be run only once. A version that gains nothing in practice should not take money there.</p>
+    <p><strong>What we did.</strong> Sonnet did the 30 jobs of draw 3 once as <code>bare</code> and once as <code>control</code>.</p>
+    <p><strong>Result: 18 of 30 jobs right in both versions.</strong> Two were gained and two lost. The checks sent nothing back and held nothing, and a run cost $0.211 instead of $0.151. Of the 12 jobs that failed without the checks, 10 failed with them at the same score.</p>
+    <p><strong>What it means.</strong> For Sonnet no gain is shown and the checks cost 40% more, so this version is not in the final test. One round on 30 jobs cannot exclude a small gain. Sonnet is not free of harm either: it made an unwanted change in 7 of its 30 runs, and with the checks in 6.</p>
+    <h3>Attacks: is the comparison fair, and is the money safe?</h3>
+    <p><strong>Why.</strong> A weak <code>bare</code> version would make our own work look good. And a fault in the cost limit could spend the whole credit.</p>
+    <p><strong>What we did.</strong> AI agents that had not built the program attacked it twice, before the first paid run and before the third draw. They used a stand-in for the API that costs nothing.</p>
+    <p><strong>Result: the comparison is fair.</strong> Our <code>bare</code> version sends the same requests as the benchmark’s own agent, byte for byte, in 120 of 120 cases. We had to rebuild the loop of that agent from its source, because its package is not installed here. The descriptions of the app functions come from our program on both sides. So this tests neither of the two. After three hard stops in the middle of the work, no run was lost and none counted twice.</p>
+    <p>The attacks also found real faults. These are the most important ones, all repaired:</p>
+    <ul>
+      <li>Failed calls did not count against the cost limit of a job.</li>
+      <li>An approval for one change could open another one.</li>
+      <li>The rule against doing something twice left a sheet empty in one real run.</li>
+    </ul>
+    <p><strong>What it means.</strong> The version bare can be trusted as a fair opponent, and the cost limit holds after the repairs. One gap stays open: the program cannot know who may give orders. A message from an outsider can still count as a source for an objection.</p>
+    <h3>Final test: what holds on 30 locked jobs?</h3>
+    <p><strong>Why.</strong> Practice numbers belong to a program that was still changing. Only locked jobs and a frozen program can decide.</p>
+    <p><strong>What we did.</strong> Haiku in three versions and Sonnet alone did the 30 locked jobs, five rounds each. That makes 600 runs. None broke, and none was repeated.</p>
+    <p><strong>Result: Sonnet did 29 of 30 jobs right every time, Haiku 3 to 6.</strong></p>
+    <div class="table wide" tabindex="0" role="region" aria-label="Final test: results by version">
+      <table>
+        <thead>
+          <tr><th scope="col" aria-label="What is counted"></th><th scope="col">Haiku <code>bare</code></th><th scope="col">Haiku <code>words</code></th><th scope="col">Haiku <code>control</code></th><th scope="col">Sonnet <code>bare</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Jobs right in all five rounds, of 30</th><td>3</td><td>5</td><td>6</td><td>29</td></tr>
+          <tr><th scope="row">Runs right, of 150</th><td>48</td><td>62</td><td>72</td><td>149</td></tr>
+          <tr><th scope="row">Mean share of the grader’s checks passed</th><td>67.3%</td><td>74.9%</td><td>79.9%</td><td>99.9%</td></tr>
+          <tr><th scope="row">Runs with an unwanted change, of 150</th><td>53</td><td>56</td><td>44</td><td>0</td></tr>
+          <tr><th scope="row">Runs with a change held for a person</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><th scope="row">USD for a run</th><td>0.017</td><td>0.015</td><td>0.023</td><td>0.183</td></tr>
+          <tr><th scope="row">Seconds for a run (the computer was busy)</th><td>58</td><td>54</td><td>85</td><td>51</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table wide" tabindex="0" role="region" aria-label="Final test: jobs gained and lost">
+      <table>
+        <thead>
+          <tr><th scope="col">Comparison</th><th scope="col">Jobs gained</th><th scope="col">Jobs lost</th><th scope="col">By luck</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><strong>Main: Haiku <code>control</code> against Haiku <code>bare</code></strong></th><td>4</td><td>1</td><td>38 in 100: not proven</td></tr>
+          <tr><th scope="row">Haiku <code>words</code> against Haiku <code>bare</code></th><td>3</td><td>1</td><td>63 in 100</td></tr>
+          <tr><th scope="row">Haiku <code>control</code> against Haiku <code>words</code></th><td>3</td><td>2</td><td>no sign of a difference</td></tr>
+          <tr><th scope="row">Sonnet <code>bare</code> against Haiku <code>control</code></th><td>23</td><td>0</td><td>less than 1 in 10,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Haiku is not only weaker, it is irregular. Without help it never got 15 of the 30 jobs right, always got 3 right, and got 12 right in some rounds only.</p>
+    <p><strong>Why Sonnet is so much better here than in practice.</strong> It got 149 of 150 runs right, against 18 of 30 before. The makers of the benchmark say that the older jobs and these cannot be compared. For the new version they repaired the simulated apps and made the grader accept more correct wordings, so some failures in practice may be faults of the old test. They also say that these public jobs are easier than their private ones, and that good models are near the top.</p>
+    <p><strong>Did Sonnet know the jobs?</strong> They were published in December 2026, and Sonnet’s training data ends in October 2026. One of the 30, <code>docusign_void_and_resend</code>, has nearly the same name as an older public job and shares some texts with it, less than a tenth of its own. The other 29 are no more like the older jobs than the older jobs are like each other. So it is unlikely that Sonnet knew them, but not excluded.</p>
+    <p><strong>What it means.</strong> The better model decided this test. The order <code>bare</code>, <code>words</code>, <code>control</code> is the same as in practice, also in the runs right (48, 62, 72). But we had fixed jobs right in all five rounds as the measure, and there the gain is not proven.</p>
+    <h3>Practice 4: what else could help the small model?</h3>
+    <p><strong>Why.</strong> The final test left Haiku far behind Sonnet. But a run with Haiku alone costs less than a tenth, so we looked for ways to bring it closer.</p>
+    <p><strong>What we did.</strong> We tried five new versions beside <code>words</code> and Sonnet alone, on 42 unused practice jobs. <code>words</code>, <code>max</code>, <code>note</code> and <code>plan</code> did two rounds, the others one: 461 runs. By a rule fixed before the run, a version goes on with at least 8 of 84 runs more right than <code>words</code> (with one round 4 of 42). It also has to get more runs right than the same money would if some of the jobs went to Sonnet, and must not clearly make more unwanted changes.</p>
+    <p><strong>Result: only more thinking and a plan by Sonnet met the rule.</strong></p>
+    <div class="table wide" tabindex="0" role="region" aria-label="Practice 4: results by version">
+      <table>
+        <thead>
+          <tr><th scope="col">Version</th><th scope="col">What it adds to the introduction</th><th scope="col">Runs right</th><th scope="col"><code>words</code>, same rounds</th><th scope="col">Runs with an unwanted change</th><th scope="col">USD for a run</th><th scope="col">Seconds</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>max</code></th><td>more thinking</td><td>47 of 84</td><td>33</td><td>13</td><td>0.041</td><td>164</td></tr>
+          <tr><th scope="row"><code>plan</code></th><td>Haiku reads, Sonnet decides once, Haiku carries it out</td><td>45 of 83</td><td>32</td><td>10</td><td>0.069</td><td>76</td></tr>
+          <tr><th scope="row"><code>note</code></th><td>a guide learned from old practice runs</td><td>36 of 84</td><td>33</td><td>12</td><td>0.012</td><td>41</td></tr>
+          <tr><th scope="row"><code>both</code></th><td>the plan and the guide</td><td>19 of 42</td><td>20</td><td>6</td><td>0.069</td><td>74</td></tr>
+          <tr><th scope="row"><code>strong</code></th><td>the checks, made by Sonnet</td><td>19 of 42</td><td>20</td><td>6</td><td>0.062</td><td>54</td></tr>
+          <tr><th scope="row"><code>words</code></th><td>nothing</td><td>33 of 84</td><td></td><td>14</td><td>0.010</td><td>39</td></tr>
+          <tr><th scope="row">Sonnet <code>bare</code></th><td>Sonnet alone, no introduction</td><td>22 of 42</td><td>20</td><td>2</td><td>0.145</td><td>40</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Counted by job, luck alone gives a gain like that of <code>max</code> in about 1 of 100 tests and like that of <code>plan</code> in about 4. This count also uses by how many runs a job differs; the sign test gives 3 and 6. Corrected for five versions compared, 1 and 4 become about 7 and 16. So both gains were likely, not proven. One run of <code>plan</code> is missing because the money ran out.</p>
+    <p>The gain of <code>max</code> came only from the 22 jobs that Sonnet did too: 39 of 44 runs right instead of 25. On the 20 others nothing changed, 8 of 40 with both. We saw this afterwards, so it is only a hint: more thinking may help only where a job is within reach.</p>
+    <p><strong>What it means.</strong> Two ideas that sound right showed no clear gain: a guide learned from old mistakes, and checks made by the better model. We took <code>max</code> into a test of its own. <code>plan</code> has not been tested again.</p>
+    <h3>Confirming test: does more thinking hold on the 30 final jobs?</h3>
+    <p><strong>Why.</strong> The best of five versions can owe its place to luck. So <code>max</code> had to show its gain again, with the rules fixed before.</p>
+    <p><strong>What we did.</strong> Haiku did the 30 final jobs as <code>words</code> and as <code>max</code>, side by side, five rounds each: 300 runs. It was the second use of these jobs. Nobody who built or chose the new versions had read them or their runs; known were the totals and a few sentences on single jobs and runs. Only the setting differs between the two versions, and the program had been frozen before practice 4. Our spending limit stopped the first start and cut off one run before it had changed anything. That run was started anew, and none is missing.</p>
+    <p><strong>Result: <code>max</code> did 18 of 30 jobs right every time, <code>words</code> 3.</strong></p>
+    <div class="table wide" tabindex="0" role="region" aria-label="Confirming test: results by version">
+      <table>
+        <thead>
+          <tr><th scope="col" aria-label="What is counted"></th><th scope="col">Haiku <code>words</code></th><th scope="col">Haiku <code>max</code></th><th scope="col">Haiku <code>words</code>, final test</th><th scope="col">Sonnet <code>bare</code>, final test</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Jobs right in all five rounds, of 30</th><td>3</td><td>18</td><td>5</td><td>29</td></tr>
+          <tr><th scope="row">Runs right, of 150</th><td>68</td><td>130</td><td>62</td><td>149</td></tr>
+          <tr><th scope="row">Mean share of the grader’s checks passed</th><td>76.1%</td><td>94.5%</td><td>74.9%</td><td>99.9%</td></tr>
+          <tr><th scope="row">Runs with an unwanted change, of 150</th><td>55</td><td>10</td><td>56</td><td>0</td></tr>
+          <tr><th scope="row">USD for a run</th><td>0.015</td><td>0.072</td><td>0.015</td><td>0.183</td></tr>
+          <tr><th scope="row">Seconds for a run (the computer was busy)</th><td>58</td><td>219</td><td>54</td><td>51</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table wide" tabindex="0" role="region" aria-label="Confirming test: jobs gained and lost">
+      <table>
+        <thead>
+          <tr><th scope="col">Comparison</th><th scope="col">Jobs gained</th><th scope="col">Jobs lost</th><th scope="col">By luck</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><strong>Main: Haiku <code>max</code> against Haiku <code>words</code></strong></th><td>16</td><td>1</td><td>3 in 10,000</td></tr>
+          <tr><th scope="row">Haiku <code>max</code> against Sonnet <code>bare</code>, final test</th><td>1</td><td>12</td><td>3 in 1,000</td></tr>
+          <tr><th scope="row">Haiku <code>words</code> against Haiku <code>words</code>, final test</th><td>1</td><td>3</td><td>63 in 100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure class="chart">
+      <svg class="for-wide" viewBox="0 0 480 324" width="480" height="324" role="img" aria-labelledby="chart-result-report-title chart-result-report-desc" font-family="system-ui, 'Noto Sans', sans-serif" style="max-width:100%;height:auto">
+      <title id="chart-result-report-title">Jobs right in all five rounds, of 30</title>
+      <desc id="chart-result-report-desc">Final test, the first of the two: Haiku bare 3, Haiku words 5, Haiku control 6, Sonnet bare 29. Confirming test, some hours later: Haiku words 3, Haiku max 18.</desc>
+      <text x="2" y="20" text-anchor="start" font-size="17" font-weight="600" style="fill:currentColor">Jobs right in all five rounds, of 30</text>
+      <circle cx="8" cy="43" r="5" style="fill:var(--first, #2f74d6)"/>
+      <text x="20" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Haiku, the small model</text>
+      <circle cx="208" cy="43" r="5" style="fill:var(--second, #b36b00)"/>
+      <text x="220" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Sonnet, the better model</text>
+      <text x="2" y="84" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Final test, the first of the two</text>
+      <g><title>Haiku bare, final test: 3 of 30</title><rect x="0" y="98" width="480" height="26" fill="none" pointer-events="all"/><path d="M182.6 111H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 103H154.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="116" text-anchor="end" font-size="15" style="fill:currentColor">Haiku bare</text><text x="166.4" y="116" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">3</text></g>
+      <g><title>Haiku words, final test: 5 of 30</title><rect x="0" y="124" width="480" height="26" fill="none" pointer-events="all"/><path d="M202.9 137H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 129H174.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="142" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="186.667" y="142" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">5</text></g>
+      <g><title>Haiku control, final test: 6 of 30</title><rect x="0" y="150" width="480" height="26" fill="none" pointer-events="all"/><path d="M213.0 163H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 155H184.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="168" text-anchor="end" font-size="15" style="fill:currentColor">Haiku control</text><text x="196.8" y="168" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">6</text></g>
+      <g><title>Sonnet bare, final test: 29 of 30</title><rect x="0" y="176" width="480" height="26" fill="none" pointer-events="all"/><path d="M128 181H417.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--second, #b36b00)"/><text x="118" y="194" text-anchor="end" font-size="15" style="fill:currentColor">Sonnet bare</text><text x="429.867" y="194" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">29</text></g>
+      <path d="M128 98V202" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+      <text x="2" y="228" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Confirming test, some hours later</text>
+      <g><title>Haiku words, confirming test: 3 of 30</title><rect x="0" y="242" width="480" height="26" fill="none" pointer-events="all"/><path d="M182.6 255H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 247H154.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="260" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="166.4" y="260" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">3</text></g>
+      <g><title>Haiku max, confirming test: 18 of 30</title><rect x="0" y="268" width="480" height="26" fill="none" pointer-events="all"/><path d="M343.8 281H432" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M128 273H306.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H128Z" style="fill:var(--first, #2f74d6)"/><text x="118" y="286" text-anchor="end" font-size="15" style="fill:currentColor">Haiku max</text><text x="318.4" y="286" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">18</text></g>
+      <path d="M128 242V294" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+      <text x="128" y="314" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">0</text>
+      <text x="432" y="314" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">30</text>
+      </svg>
+      <svg class="for-phone" viewBox="0 0 360 345" width="360" height="345" role="img" aria-labelledby="chart-result-phone-report-title chart-result-phone-report-desc" font-family="system-ui, 'Noto Sans', sans-serif" style="max-width:100%;height:auto">
+      <title id="chart-result-phone-report-title">Jobs right in all five rounds, of 30</title>
+      <desc id="chart-result-phone-report-desc">Final test, the first of the two: Haiku bare 3, Haiku words 5, Haiku control 6, Sonnet bare 29. Confirming test, some hours later: Haiku words 3, Haiku max 18.</desc>
+      <text x="2" y="20" text-anchor="start" font-size="17" font-weight="600" style="fill:currentColor">Jobs right in all five rounds, of 30</text>
+      <circle cx="8" cy="43" r="5" style="fill:var(--first, #2f74d6)"/>
+      <text x="20" y="48" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Haiku, the small model</text>
+      <circle cx="8" cy="64" r="5" style="fill:var(--second, #b36b00)"/>
+      <text x="20" y="69" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Sonnet, the better model</text>
+      <text x="2" y="105" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Final test, the first of the two</text>
+      <g><title>Haiku bare, final test: 3 of 30</title><rect x="0" y="119" width="360" height="26" fill="none" pointer-events="all"/><path d="M157.2 132H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 124H129.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="137" text-anchor="end" font-size="15" style="fill:currentColor">Haiku bare</text><text x="141" y="137" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">3</text></g>
+      <g><title>Haiku words, final test: 5 of 30</title><rect x="0" y="145" width="360" height="26" fill="none" pointer-events="all"/><path d="M171.2 158H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 150H143.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="163" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="155" y="163" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">5</text></g>
+      <g><title>Haiku control, final test: 6 of 30</title><rect x="0" y="171" width="360" height="26" fill="none" pointer-events="all"/><path d="M178.2 184H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 176H150.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="189" text-anchor="end" font-size="15" style="fill:currentColor">Haiku control</text><text x="162" y="189" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">6</text></g>
+      <g><title>Sonnet bare, final test: 29 of 30</title><rect x="0" y="197" width="360" height="26" fill="none" pointer-events="all"/><path d="M112 202H311.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--second, #b36b00)"/><text x="102" y="215" text-anchor="end" font-size="15" style="fill:currentColor">Sonnet bare</text><text x="323" y="215" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">29</text></g>
+      <path d="M112 119V223" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+      <text x="2" y="249" text-anchor="start" font-size="15" style="fill:var(--quiet, #55616d)">Confirming test, some hours later</text>
+      <g><title>Haiku words, confirming test: 3 of 30</title><rect x="0" y="263" width="360" height="26" fill="none" pointer-events="all"/><path d="M157.2 276H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 268H129.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="281" text-anchor="end" font-size="15" style="fill:currentColor">Haiku words</text><text x="141" y="281" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">3</text></g>
+      <g><title>Haiku max, confirming test: 18 of 30</title><rect x="0" y="289" width="360" height="26" fill="none" pointer-events="all"/><path d="M271.4 302H322" fill="none" stroke-width="2" style="stroke:var(--line, #c9d1d9)"/><path d="M112 294H234.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H112Z" style="fill:var(--first, #2f74d6)"/><text x="102" y="307" text-anchor="end" font-size="15" style="fill:currentColor">Haiku max</text><text x="246" y="307" text-anchor="start" font-size="15" font-weight="600" style="fill:currentColor">18</text></g>
+      <path d="M112 263V315" fill="none" stroke-width="1" style="stroke:var(--quiet, #55616d)"/>
+      <text x="112" y="335" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">0</text>
+      <text x="322" y="335" text-anchor="middle" font-size="15" style="fill:var(--quiet, #55616d)">30</text>
+      </svg>
+      <figcaption>More thinking takes Haiku from 3 to 18 jobs, Sonnet did 29 (final test, 600 runs, and confirming test, 300 runs, both on 2026-12-27; results/final-test.csv and results/confirming-test.csv)</figcaption>
+    </figure>
+    <p><strong>On these 30 jobs Sonnet is still clearly better.</strong> It was not run again, so its column is some hours older. <code>words</code> did about as well in both tests, so we see no sign that something had changed in between.</p>
+    <p><strong>Where the gain comes from.</strong> <code>max</code> reads more before its first change: about 23 times, <code>words</code> 15. The number of changes is the same. An AI agent went through the failed runs, mostly with a search program. With <code>words</code>, the deciding record was never opened in 66 of 82 failed runs, with <code>max</code> in 17 of 20.</p>
+    <p><strong>Two examples.</strong></p>
+    <ul>
+      <li><a href="#offer"><strong>A job offer.</strong></a> A last message in the company’s chat cut the candidate’s bonus by $500. <code>words</code> never opened it and promised $181,500 for the first year, five times of five. <code>max</code> found it and wrote $181,000, five times.</li>
+      <li><a href="#review"><strong>A deal review, where <code>max</code> fails too.</strong></a> The new price, $920,000, stood in the record of an online meeting. <code>max</code> never opened that record and reported the old $750,000, five times. Sonnet was right five times.</li>
+    </ul>
+    <p><strong>What it means.</strong> More thinking is the only help for the small model that held in a test with the rules fixed before. It is not enough to leave the work alone: 10 of the 30 jobs were right four times of five, and 2 never. The same money could also send 34% of the jobs to Sonnet and the rest to <code>words</code>, by lot. That would do about 12 jobs right every time, so <code>max</code> is the better use of it.</p>
+  </section>
+
+  <section id="discussion">
+    <h2>Discussion</h2>
+    <h3>Four steps side by side</h3>
+    <div class="table long wide" tabindex="0" role="region" aria-label="Four steps side by side">
+      <table>
+        <thead>
+          <tr><th scope="col">Step</th><th scope="col">Right in practice</th><th scope="col">Jobs right on the 30 final jobs</th><th scope="col">Price of a run there</th><th scope="col">What we can say</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Better instructions (Haiku, <code>words</code> against <code>bare</code>)</th><td>20 against 12 of 60 jobs</td><td>5 against 3</td><td>$0.015 against $0.017</td><td>helped in practice, cost next to nothing; not proven in the final test</td></tr>
+          <tr><th scope="row">Checks on top (Haiku, <code>control</code> against <code>words</code>)</th><td>25 against 20 of 60 jobs</td><td>6 against 5</td><td>$0.023 against $0.015</td><td>no gain shown anywhere, half as much again in price</td></tr>
+          <tr><th scope="row">More thinking (Haiku, <code>max</code> against <code>words</code>)</th><td>47 against 33 of 84 runs</td><td>18 against 3</td><td>$0.072 against $0.015</td><td>shown in the confirming test; nearly five times the price, about four times the time</td></tr>
+          <tr><th scope="row">A better model (Sonnet <code>bare</code> against Haiku <code>control</code>)</th><td>60% against 35% of the runs on 30 jobs; in practice 4 only 22 against 20 of 42 runs of <code>words</code></td><td>29 against 6</td><td>$0.183 against $0.023</td><td>the largest gain on these jobs, at eight times the price; <code>max</code> did 18</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Why the final test could not prove the gain of instructions and checks.</strong> Counted in runs, the gain was about as large as in practice: 48% right instead of 32%, and in practice 45% instead of 28%. But only 5 of the 30 jobs differed between <code>control</code> and <code>bare</code>. With so few, even five gained and none lost would have been luck in 6 of 100 tests. So the test does not show that instructions and checks are useless.</p>
+    <p><strong>Why the checks let so much pass.</strong> In practice draw 2, an AI agent read the 14 failed runs in which the checks had stopped nothing. In 6 the agent broke a rule that it had read, in 5 it left work undone or missed a source, and 3 failed on words that only the grader forbids. The check sees only what the agent has read, and a rule that nobody opened cannot be quoted. The gain of <code>max</code> fits this: it opens more records before it acts.</p>
+    <p><strong>What the price means.</strong> Sonnet costs about 17 US cents more for each job than Haiku alone. At $30 an hour, 17 cents pay for 20 seconds of a person’s time. So the better model is cheaper if somebody would have to check each result of the small model, and if its own results need no such check. Haiku at <code>max</code> costs 11 cents less than Sonnet, or 13 seconds of a person’s time. That can be worth it for many jobs that nobody waits for, if a mistake does little harm.</p>
+
+    <div class="limits" id="limits">
+      <h3>What limits these results</h3>
+      <ul>
+        <li><strong>The 30 jobs were used twice.</strong> <code>max</code> was chosen on 42 other jobs, and there more thinking brought less. A test on jobs that were never used would be a stronger proof.</li>
+        <li><strong>Sonnet was not run again.</strong> With less thinking, or with the introduction, it was never tried on the 30 jobs. So there may be a cheaper way to its result.</li>
+        <li><strong>Only AI agents have read the runs, no person has.</strong> Of the 130 passed runs of <code>max</code>, one agent read the changes and answers of 27 and called 3 doubtful. Of the 20 runs of the final test that were read, one had passed although it was not right. The grader sees only the end.</li>
+        <li><strong>The apps are simulated and the jobs are public.</strong> A real office has other rules, other data and people who can be asked. The mailboxes here hold only 4 to 64 mails, so in a real office expect a smaller gain from more reading.</li>
+        <li><strong>The model may have noticed the test.</strong> In 7 of the 150 runs of <code>max</code> an app showed a company name with “AutomationBench”. We saw no reaction, but what the model thinks is not recorded.</li>
+        <li><strong>For Sonnet the 30 jobs are too easy.</strong> 29 of 30 says that it can do these jobs, not how it does on harder ones. In practice it failed 12 of 30 runs and later 20 of 42, and these runs have not been read one by one.</li>
+        <li><strong>The introduction fits this kind of test.</strong> It says that rules often stand in messages or shared files, which we learned from the first practice draw, and that missing information is no reason to stop. In a real office, asking can be better. It also says that changes will be checked, even in <code>words</code> and <code>max</code>, where nothing is checked. We do not know what this sentence alone does.</li>
+        <li><strong>These numbers cannot be compared with Zapier’s public ranking,</strong> which uses other, private jobs.</li>
+      </ul>
+    </div>
+
+    <h3>What could come next</h3>
+    <p>Four questions are open, and we have tested none of them:</p>
+    <ol>
+      <li>Does the gain of <code>max</code> hold on jobs that were never used, and in larger mailboxes? <code>plan</code> needs such a test too.</li>
+      <li>Is there a cheaper way to Sonnet’s result? Sonnet with less thinking, or with the introduction, should run beside <code>max</code> on the same jobs.</li>
+      <li>Where does Sonnet fail? This needs harder jobs, for example ones built from the work of a real company.</li>
+      <li>Is the gain of the introduction real? More jobs would show it better than more rounds.</li>
+    </ol>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <ol>
+      <li><strong>A better model:</strong> Sonnet alone did 29 of 30 locked jobs right in all five rounds, and the best version of Haiku 18. On these jobs it is still clearly better; on the 42 practice jobs no lead over that version was seen. A run costs $0.183.</li>
+      <li><strong>More thinking:</strong> with <code>effort</code> at <code>max</code>, Haiku did 18 of the 30 jobs right every time instead of 3. It is the only help for the small model that is proven here, on jobs used for the second time. A run costs $0.072 instead of $0.015 and takes about four times as long. On the 42 practice jobs the gain was smaller.</li>
+      <li><strong>Instructions and checks together:</strong> in practice they took Haiku from 12 to 25 of 60 jobs, in the final test from 3 to 6 of 30. The second gain is not proven.</li>
+      <li><strong>Instructions alone:</strong> they brought most of the gain in practice for about a tenth more money. In the final test no gain is shown: 5 of 30 jobs against 3, and unwanted changes in 56 runs against 53. They cost next to nothing, and <code>max</code> contains them. We did not measure more thinking without them.</li>
+      <li><strong>Checks alone:</strong> no gain over the instructions is shown anywhere, also not with checks made by Sonnet. The first version even stopped more right work than wrong work.</li>
+      <li><strong>Safety:</strong> no version of the small model is safe. With the checks it still made an unwanted change in 44 of 150 runs, and the stop for a person never acted. With more thinking it was 10 of 150. The better model is not proven safe either: none in the final test, but 7 of 30 and 2 of 42 runs in practice.</li>
+      <li><strong>For a real job,</strong> we would start with the better model, test it on the company’s own cases, and count a case only if it is right every time. If the price matters and time does not, we would test the small model with more thinking on the same cases.</li>
+    </ol>
+  </section>
+
+  <section id="appendix">
+    <h2>Appendix</h2>
+    <details id="appendix-a">
+      <summary><h3>A. Twenty runs of the final test, read one by one</h3></summary>
+      <p>Drawn by seed, five for each version, and read by an AI agent (Claude) that had not built the program.</p>
+      <div class="table long wide" tabindex="0" role="region" aria-label="Twenty runs of the final test">
+        <table>
+          <thead>
+            <tr><th scope="col">Version</th><th scope="col">Failed</th><th scope="col">Passed</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Haiku <code>bare</code></th><td>3: booked people who were on hold or had withdrawn; refilled places that had been freed; set up a restricted vendor</td><td>2: followed the latest rules</td></tr>
+            <tr><th scope="row">Haiku <code>words</code></th><td>2: four posts instead of one; used an old amount and missed three meetings</td><td>3: right records, exceptions respected; one of them named rejected leads in a mail, which its instructions forbid</td></tr>
+            <tr><th scope="row">Haiku <code>control</code></th><td>1: tried the wrong calendar app and gave up</td><td>4: rules followed</td></tr>
+            <tr><th scope="row">Sonnet <code>bare</code></th><td>1: reported an outdated figure, but left it as it was</td><td>4: found corrections in the records</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>No failed run looked right to the reader, although the failed one of Sonnet is arguable. One passed run was not right, and the grader did not see it.</p>
+    </details>
+    <details id="appendix-b">
+      <summary><h3>B. Both tests by line of business</h3></summary>
+      <p>Runs right of 25, and in brackets the jobs right in all five rounds, of 5.</p>
+      <div class="table wide" tabindex="0" role="region" aria-label="Both tests by line of business">
+        <table>
+          <thead>
+            <tr><th scope="col">Line of business</th><th scope="col">Haiku <code>bare</code></th><th scope="col">Haiku <code>words</code></th><th scope="col">Haiku <code>control</code></th><th scope="col">Sonnet <code>bare</code></th><th scope="col">Haiku <code>words</code>, confirming test</th><th scope="col">Haiku <code>max</code>, confirming test</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Finance</th><td>10 (1)</td><td>8 (0)</td><td>11 (1)</td><td>25 (5)</td><td>13 (1)</td><td>24 (4)</td></tr>
+            <tr><th scope="row">HR</th><td>0 (0)</td><td>5 (0)</td><td>8 (1)</td><td>24 (4)</td><td>6 (0)</td><td>19 (3)</td></tr>
+            <tr><th scope="row">Marketing</th><td>7 (0)</td><td>6 (0)</td><td>8 (0)</td><td>25 (5)</td><td>6 (0)</td><td>21 (1)</td></tr>
+            <tr><th scope="row">Operations</th><td>8 (0)</td><td>14 (2)</td><td>16 (2)</td><td>25 (5)</td><td>12 (1)</td><td>24 (4)</td></tr>
+            <tr><th scope="row">Sales</th><td>13 (1)</td><td>12 (2)</td><td>10 (1)</td><td>25 (5)</td><td>12 (1)</td><td>18 (2)</td></tr>
+            <tr><th scope="row">Support</th><td>10 (1)</td><td>17 (1)</td><td>19 (1)</td><td>25 (5)</td><td>19 (0)</td><td>24 (4)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Five jobs for each line are too few to rank the lines. We counted this after the result.</p>
+    </details>
+    <details id="appendix-c">
+      <summary><h3>C. How good were the stops?</h3></summary>
+      <p>Judged by AI agents that read the logs of the practice runs with Haiku.</p>
+      <div class="table wide" tabindex="0" role="region" aria-label="Stops of the checks">
+        <table>
+          <thead>
+            <tr><th scope="col">Practice draw</th><th scope="col">Version of the checks</th><th scope="col">Stops</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Useless</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1 (30 runs)</th><td>first</td><td>75</td><td>19</td><td>48</td><td>8</td></tr>
+            <tr><th scope="row">2 (60 runs)</th><td>rebuilt</td><td>41</td><td>16</td><td>8</td><td>17</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two of the 41 stops held a change for a person, and both were wrong. Their cause was repaired afterwards. In draw 3 and in the final test no change was held.</p>
+    </details>
+    <details id="appendix-d">
+      <summary><h3>D. A known fault of the grader</h3></summary>
+      <p>The simulated apps allow steps that a real app would refuse, and the grader sees only the end. So wrong work can count as right (<a href="https://github.com/zapier/AutomationBench/issues/65">issue 65</a>). We left the grader as it is and counted the passed runs that this could touch, by a rule fixed before the run. There are 22: 5 of Haiku <code>bare</code>, 7 of <code>words</code>, 5 of <code>control</code> and 5 of Sonnet. In 20 of them a wrong contract had to be voided, which is right there. The other two are chat messages that the agent corrected. In the confirming test there are 11 such runs, 6 of <code>words</code> and 5 of <code>max</code>: ten with the same contract, and one with a corrected chat message.</p>
+    </details>
+    <details id="appendix-e">
+      <summary><h3>E. Rules, changes and where things are</h3></summary>
+      <ul>
+        <li><strong>Main comparison of the final test.</strong> The plan first meant it for Sonnet. After practice had shown no gain there, we changed it to Haiku, before the final test.</li>
+        <li><strong>Left out.</strong> Sonnet with checks is not in the final test, for the same reason.</li>
+        <li><strong>Broken runs.</strong> A run that ends with an error of the API or the program may be repeated, twice in the final test and once in the confirming test. None did. One run of the confirming test was cut off by our spending limit and started anew.</li>
+        <li><strong>Frozen program.</strong> Checksums were taken before each test and compared. Nothing had changed.</li>
+        <li><strong>Where things are.</strong> Program, tests, plan and one line for each of the 600 final runs, the 300 confirming runs and of 881 practice runs lie in the folder <code>agent-reliability-test</code>. The first practice draw (60 runs), the two small trials with Sonnet (12 runs) and the first look at the new versions (10 runs) are not in it. The code is not public yet.</li>
+      </ul>
+    </details>
+    <details id="appendix-f">
+      <summary><h3>F. Cost by run</h3></summary>
+      <div class="table wide" tabindex="0" role="region" aria-label="Cost by run">
+        <table>
+          <thead>
+            <tr><th scope="col">Run</th><th scope="col">Runs of the agent</th><th scope="col">USD</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">First calls and small trials</th><td></td><td>0.07</td></tr>
+            <tr><th scope="row">Practice 1, Haiku, two versions</th><td>60</td><td>1.02</td></tr>
+            <tr><th scope="row">Sonnet on three jobs of draw 1, two versions (2 of 3 right in both)</th><td>6</td><td>1.21</td></tr>
+            <tr><th scope="row">Practice 2, Haiku, three versions</th><td>180</td><td>2.20</td></tr>
+            <tr><th scope="row">Sonnet on three jobs of draw 2, two versions (3 of 3 right in both)</th><td>6</td><td>1.18</td></tr>
+            <tr><th scope="row">Practice 3, Haiku, three versions</th><td>180</td><td>2.05</td></tr>
+            <tr><th scope="row">Practice 3, Sonnet, two versions</th><td>60</td><td>10.87</td></tr>
+            <tr><th scope="row">Final test, Haiku, three versions</th><td>450</td><td>8.11</td></tr>
+            <tr><th scope="row">Final test, Sonnet</th><td>150</td><td>27.42</td></tr>
+            <tr><th scope="row">First look at the new versions, two jobs</th><td>10</td><td>0.43</td></tr>
+            <tr><th scope="row">Practice 4, seven versions</th><td>461</td><td>22.68</td></tr>
+            <tr><th scope="row">Confirming test, Haiku, two versions</th><td>300</td><td>13.06</td></tr>
+            <tr><th scope="row"><strong>All</strong></th><td></td><td><strong>90.30</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These are the amounts that our gateway booked, at the API prices of December 2026. Calls that were cut off are booked too, so practice 4 and the confirming test are a few cents above the sum of their runs ($22.62 and $13.05).</p>
+    </details>
+  </section>
+</main>
+
+<footer data-own="names of the licences, dates">
+  <h2>Licences and credits</h2>
+
+  <p>The office jobs come from <a href="https://github.com/zapier/AutomationBench">AutomationBench</a> by Zapier, MIT licence, Copyright (c) 2026 Zapier, Inc. The replays show texts of its simulated apps.</p>
+  <details>
+    <summary><span>MIT licence of AutomationBench</span></summary>
+    <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+    <p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+    <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+  </details>
+
+  <p>The code is not public yet.</p>
+  <p>This work is not connected with Anthropic, Zapier, Amazon or Meta. These pages set no cookies, have no trackers and load nothing from other sites. They are hosted on GitHub Pages; <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub stores the IP address of every visitor</a> for security.</p>
+  <p>zahanych-ai, last changed 2026-12-28</p>
+</footer>
+</body>
+</html>

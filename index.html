@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two reports on AI models, zahanych-ai</title>
+  <meta name="description" content="Two test reports: AI agents that do office jobs in simulated apps, and a trained model that finds defects on product photos.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="bar">
+  <a class="home" href="index.html" aria-current="page">zahanych-ai</a>
+</header>
+
+<main id="main">
+  <div class="top">
+    <h1>Two reports on AI models</h1>
+    <p class="lead">With videos made from the saved results: one report is on AI agents that do office jobs, one on a trained model that finds defects on product photos.</p>
+  </div>
+
+  <section>
+    <div class="cards wide">
+      <article class="card">
+        <img src="agent-reliability-test/media/hero.jpg" width="1280" height="720" alt="Picture from the video: 30 jobs in five rounds, each run marked right or wrong. Haiku with our instructions did 3 jobs right in all five rounds, Haiku with more thinking 18, Sonnet 29.">
+        <div>
+          <h2>What makes an AI agent dependable?</h2>
+          <p>30 public office jobs in simulated apps, five rounds each. A job counts only if it is right in every round.</p>
+          <p><strong>Result.</strong> Claude Sonnet 5.6 did 29 of the 30 jobs right every time. In a second test on the same 30 jobs some hours later, the small Claude Haiku 5.5 did 3, and 18 when it was set to think more, which took about four times as long.</p>
+          <p><strong>Limit.</strong> The 30 jobs were too easy for Sonnet, so they do not show where it fails. On other practice jobs it got 22 of 42 runs right. More thinking helped Haiku less on those jobs: 47 of 84 runs right instead of 33.</p>
+          <p><a class="button main" href="agent-reliability-test/index.html">Read the report on agents</a></p>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="photo-quality-inspector/media/hero.jpg" width="1280" height="720" alt="Picture from the video: a photo of a cashew with a dark spot marked in red, beside it the verdict of the model and its score against the limit, below it the 12 photos of the video.">
+        <div>
+          <h2>Can a trained model find defects on product photos?</h2>
+          <p>One model for 12 products, among them circuit boards, candles and capsules. It says good, defective, or that a person should look, and marks the place.</p>
+          <p><strong>Result.</strong> On 4,328 photos that it had never seen, it found 463 of 480 defective parts (96.5%) and wrongly rejected 24 of 3,848 good ones (0.6%).</p>
+          <p><strong>Limit.</strong> The damage in these photos was made by hand, so this says little about a real production line.</p>
+          <p><a class="button main" href="photo-quality-inspector/index.html">Read the report on photos</a></p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <h2>Licences and credits</h2>
+  <p>The office jobs come from <a href="https://github.com/zapier/AutomationBench">AutomationBench</a> by Zapier, MIT licence, Copyright (c) 2026 Zapier, Inc.</p>
+  <p>The product photos come from <a href="https://github.com/amazon-science/spot-diff">VisA</a> by Zou, Jeong, Pemula, Zhang and Dabeer (<a href="https://arxiv.org/abs/2207.14315">paper</a>, ECCV 2022), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Photos cropped, resized, turned and marked by us.</p>
+  <p>The trained model is built on <a href="https://github.com/facebookresearch/dinov2">DINOv2</a> by Meta, <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</p>
+  <p>This work is not connected with Anthropic, Zapier, Amazon or Meta. These pages set no cookies, have no trackers and load nothing from other sites. They are hosted on GitHub Pages; <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub stores the IP address of every visitor</a> for security.</p>
+  <p>zahanych-ai, last changed 2026-12-28</p>
+</footer>
+</body>
+</html>

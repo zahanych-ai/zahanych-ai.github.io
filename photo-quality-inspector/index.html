@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can a trained model find defects on product photos? zahanych-ai</title>
+  <meta name="description" content="Report with videos: one trained model for 12 products found 463 of 480 defective parts on photos it had never seen and wrongly rejected 24 of 3,848 good ones. The damage was made by hand.">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+
+<header class="bar">
+  <a class="home" href="../index.html">zahanych-ai</a>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="#products">Products</a></li>
+      <li><a href="#missed">Missed</a></li>
+      <li><a href="#turned">Turned</a></li>
+      <li><a href="#claude">Claude</a></li>
+      <li><a href="#report">Report</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#experiments">Experiments</a></li>
+      <li><a href="#discussion">Discussion</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#appendix">Appendix</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="top">
+    <h1>Can a trained model find defects on product photos?</h1>
+    <p class="lead">On photos it had never seen, one model for 12 products found 463 of 480 defective parts and wrongly rejected 24 of 3,848 good ones, but the damage was made by hand, so this says little about a real production line.</p>
+    <ul class="buttons">
+      <li><a class="button main" href="#products">See it at work</a></li>
+      <li><a class="button" href="#missed">See what it missed</a></li>
+      <li><a class="button" href="#report">Read the report</a></li>
+      <li><a class="button" href="#limits">Limits</a></li>
+    </ul>
+    <figure class="video wide">
+      <video controls muted loop playsinline preload="none" width="1280" height="720"
+             poster="media/hero.jpg" data-phone-poster="media/hero-phone.jpg"
+             data-name="twelve photos of the final test" aria-label="Photos of twelve products pass one by one. A line runs over each photo, red marks appear where the model sees damage, and then its verdict, the score against the limit, and whether it was right. Circuit board (pcb2): defective part (scratch, missing), answer defective, no place outlined, right. Circuit board (pcb4): good part, answer good, right. Candle: defective part (damaged corner of packaging), answer good, wrong. Macaroni (macaroni1): defective part (small scratches), answer defective, right. Fried snack, pipe-shaped: defective part (corner and edge breakage), answer defective, right. Fried snack (fryum): good part, answer good, right. Circuit board (pcb1): good part, answer good, right. Capsules: good part, answer good, right. Circuit board (pcb3): good part, answer good, right. Macaroni (macaroni2): good part, answer good, right. Chewing gum: defective part (similar colour spot), answer defective, right. Cashew: defective part (different colour spot), answer defective, right.">
+        <source src="media/hero-phone.mp4" type="video/mp4" media="(max-width: 699px)">
+        <source src="media/hero.mp4" type="video/mp4">
+      </video>
+      <figcaption>Twelve photos of the final test, one of each product and six of them defective, drawn by a fixed seed: the model is right on eleven. On a wide screen, the white frame is the strongest point of the map, enlarged beside it. The brown strip just below the limit means that a person should look. This is a replay of its saved answers, 45 times slower than the measured 44 ms a photo; on all 4,328 photos it found 463 of 480 defects and wrongly rejected 24 of 3,848 good parts.</figcaption>
+    </figure>
+  </div>
+
+  <section id="figures">
+    <h2>The result in four figures</h2>
+    <dl class="figures wide">
+      <div><dt>of the defects found in the final test: 463 of 480 (95% range 94.4 to 97.8)</dt><dd>96.5%</dd></div>
+      <div><dt>of the good parts wrongly rejected: 24 of 3,848 (95% range 0.4 to 0.9)</dt><dd>0.6%</dd></div>
+      <div><dt>defective parts passed as good; 6 of them are plain to see</dt><dd>12 of 480</dd></div>
+      <div><dt>of 180 defects found by our model and by Claude Sonnet 5.6; no difference is shown</dt><dd>168 and 170</dd></div>
+    </dl>
+  </section>
+
+  <section id="products">
+    <h2>Twelve products, one model</h2>
+    <p data-own="counted from the 12 captions">Each clip shows three defective parts and one good one, drawn by a fixed seed: first the photo, then the place that the model marks in red and its answer. These drawn photos look a little better than the whole test: 35 of the 36 defects were found and none of the 12 good parts was rejected. So each caption also gives the numbers of that product from the whole final test.</p>
+    <p>The moving line is only drawn for the eye: the model looks at the whole photo at once. The verdict comes from the score of the whole photo. A place is outlined only where the map is more than half sure, so a part can be called defective without an outlined place; this happened with 3 of the 463 found defects.</p>
+
+    <div class="clips wide">
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-candle.jpg"
+               data-name="Candle" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: defective part (extra wax in candle), answer defective, right. Photo 2: good part, answer good, right. Photo 3: defective part (damaged corner of packaging), answer defective, right. Photo 4: defective part (damaged corner of packaging), answer defective, right.">
+          <source src="media/product-candle.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Candle.</strong> The model finds all three defects and lets the good part pass. In the final test it found 37 of 40 defects and wrongly rejected 2 of 400 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-capsules.jpg"
+               data-name="Capsules" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: defective part (bubble, discolor), answer a person should look, only a dot outlined, not decided. Photo 2: good part, answer good, right. Photo 3: defective part (bubble, discolor, scratch), answer defective, right. Photo 4: defective part (bubble, discolor, scratch, leak), answer defective, right.">
+          <source src="media/product-capsules.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Capsules.</strong> The model finds two of the defects, shows one to a person and lets the good part pass. In the final test it found 38 of 40 defects and wrongly rejected none of 241 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-cashew.jpg"
+               data-name="Cashew" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: defective part (different colour spot, small holes), answer defective, no place outlined, right. Photo 2: good part, answer good, right. Photo 3: defective part (corner or edge breakage), answer defective, right. Photo 4: defective part (different colour spot), answer defective, right.">
+          <source src="media/product-cashew.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Cashew.</strong> The model finds all three defects and lets the good part pass. Photo 1 is called defective without an outlined place. In the final test it found 38 of 40 defects and wrongly rejected 4 of 200 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-chewinggum.jpg"
+               data-name="Chewing gum" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: good part, answer good, right. Photo 2: defective part (chunk of gum missing, scratches, small cracks), answer defective, right. Photo 3: defective part (corner missing, small cracks), answer defective, right. Photo 4: defective part (chunk of gum missing), answer defective, right.">
+          <source src="media/product-chewinggum.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Chewing gum.</strong> The model finds all three defects and lets the good part pass. In the final test it found 38 of 40 defects and wrongly rejected 2 of 201 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-fryum.jpg"
+               data-name="Fried snack (fryum)" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: good part, answer good, right. Photo 2: defective part (corner or edge breakage), answer defective, right. Photo 3: defective part (fryum stuck together), answer defective, right. Photo 4: defective part (similar colour spot), answer defective, right.">
+          <source src="media/product-fryum.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Fried snack (fryum).</strong> The model finds all three defects and lets the good part pass. In the final test it found 39 of 40 defects and wrongly rejected none of 200 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-pipe_fryum.jpg"
+               data-name="Fried snack, pipe-shaped" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: defective part (burnt), answer defective, right. Photo 2: defective part (burnt), answer defective, right. Photo 3: good part, answer good, right. Photo 4: defective part (burnt), answer defective, right.">
+          <source src="media/product-pipe_fryum.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Fried snack, pipe-shaped.</strong> The model finds all three defects and lets the good part pass. In the final test it found 40 of 40 defects and wrongly rejected none of 200 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-macaroni1.jpg"
+               data-name="Macaroni (macaroni1)" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: defective part (chip around edge and corner), answer defective, right. Photo 2: defective part (chip around edge and corner, small scratches), answer defective, right. Photo 3: good part, answer good, right. Photo 4: defective part (chip around edge and corner), answer defective, right.">
+          <source src="media/product-macaroni1.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Macaroni (macaroni1).</strong> The model finds all three defects and lets the good part pass. In the final test it found 39 of 40 defects and wrongly rejected 1 of 400 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-macaroni2.jpg"
+               data-name="Macaroni (macaroni2)" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: good part, answer good, right. Photo 2: defective part (small chip around edge), answer defective, right. Photo 3: defective part (small chip around edge), answer defective, right. Photo 4: defective part (color spot similar to the object), answer defective, right.">
+          <source src="media/product-macaroni2.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Macaroni (macaroni2).</strong> The model finds all three defects and lets the good part pass. In the final test it found 39 of 40 defects and wrongly rejected 1 of 400 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-pcb1.jpg"
+               data-name="Circuit board (pcb1)" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: good part, answer good, right. Photo 2: defective part (melt), answer defective, right. Photo 3: defective part (scratch, missing), answer defective, right. Photo 4: defective part (scratch), answer defective, right.">
+          <source src="media/product-pcb1.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Circuit board (pcb1).</strong> The model finds all three defects and lets the good part pass. In the final test it found 39 of 40 defects and wrongly rejected 5 of 402 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-pcb2.jpg"
+               data-name="Circuit board (pcb2)" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: good part, answer good, right. Photo 2: defective part (missing), answer defective, right. Photo 3: defective part (scratch), answer defective, right. Photo 4: defective part (melt), answer defective, right.">
+          <source src="media/product-pcb2.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Circuit board (pcb2).</strong> The model finds all three defects and lets the good part pass. In the final test it found 39 of 40 defects and wrongly rejected 3 of 400 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-pcb3.jpg"
+               data-name="Circuit board (pcb3)" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: good part, answer good, right. Photo 2: defective part (melt), answer defective, right. Photo 3: defective part (scratch), answer defective, right. Photo 4: defective part (bent), answer defective, right.">
+          <source src="media/product-pcb3.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Circuit board (pcb3).</strong> The model finds all three defects and lets the good part pass. In the final test it found 39 of 40 defects and wrongly rejected 4 of 402 good parts.</figcaption>
+      </figure>
+      <figure class="video">
+        <video controls muted loop playsinline preload="none" width="480" height="360"
+               poster="media/product-pcb4.jpg"
+               data-name="Circuit board (pcb4)" aria-label="Four photos pass one by one; red marks show where the model sees damage. Photo 1: defective part (burnt, dirt), answer defective, right. Photo 2: defective part (missing, damage), answer defective, right. Photo 3: good part, answer good, right. Photo 4: defective part (wrong place, dirt), answer defective, right.">
+          <source src="media/product-pcb4.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Circuit board (pcb4).</strong> The model finds all three defects and lets the good part pass. In the final test it found 38 of 40 defects and wrongly rejected 2 of 402 good parts.</figcaption>
+      </figure>
+    </div>
+
+    <h3>At the measured speed</h3>
+    <p>Each photo gets its frame with the answer: green for good, red for defective, yellow for the ones that a person should look at. A cross stands on a wrong answer.</p>
+    <figure class="video wide">
+      <video controls muted loop playsinline preload="none" width="1280" height="720"
+             poster="media/speed.jpg" data-phone-poster="media/speed-phone.jpg"
+             data-name="photos at the measured speed" aria-label="A wall of small photos fills up one by one. A green frame stands for good (150), a red frame with a filled corner for defective (18), a yellow frame with a dot for photos that a person should look at (2); a cross stands on wrong answers (1).">
+        <source src="media/speed-phone.mp4" type="video/mp4" media="(max-width: 699px)">
+        <source src="media/speed.mp4" type="video/mp4">
+      </video>
+      <figcaption>The first 170 photos of the final test in 7.5 seconds: saved answers, shown at the rate of 44 ms a photo that was measured on the graphics card of a laptop. Among them: 1 good part wrongly rejected. The time is the middle of 20 timed training photos, one after the other, with reading the file; the final test itself, with saving, took about 50 ms a photo.</figcaption>
+    </figure>
+  </section>
+
+  <section id="missed">
+    <h2>The 12 defective parts that passed as good</h2>
+    <p>These are all of them, none left out: the whole photo above, the damage enlarged below. The blue line goes around the damage that the data marks; the model did not draw it. A score above the limit means defective, just below it a person should look, and further below means good. Six are plain to see, one when enlarged and five are faint, in the judgement of an AI agent (Claude) that had not built the program.</p>
+
+    <div class="pictures pair wide">
+      <figure>
+        <img src="media/missed-1.jpg" width="640" height="976" loading="lazy" alt="Circuit board (pcb1), the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: all four pins missing.">
+        <figcaption><strong>Circuit board (pcb1), plain to see:</strong> all four pins missing; the data calls the damage “missing”. Score −3.90, limit −2.16.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-2.jpg" width="640" height="976" loading="lazy" alt="Circuit board (pcb2), the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: two small parts missing (C3, C6).">
+        <figcaption><strong>Circuit board (pcb2), plain to see:</strong> two small parts missing (C3, C6); the data calls the damage “missing”. Score −4.53, limit −3.00.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-3.jpg" width="640" height="976" loading="lazy" alt="Circuit board (pcb3), the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: one of three pins missing.">
+        <figcaption><strong>Circuit board (pcb3), plain to see:</strong> one of three pins missing; the data calls the damage “missing”. Score −4.14, limit −3.00.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-4.jpg" width="640" height="976" loading="lazy" alt="Circuit board (pcb4), the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: large dark disc or hole on the metal socket (FC-75).">
+        <figcaption><strong>Circuit board (pcb4), plain to see:</strong> large dark disc or hole on the metal socket (FC-75); the data calls the damage “extra”. Score −4.40, limit −0.47.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-5.jpg" width="640" height="976" loading="lazy" alt="Macaroni (macaroni1), the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: notch broken out of the opening.">
+        <figcaption><strong>Macaroni (macaroni1), plain to see:</strong> notch broken out of the opening; the data calls the damage “chip around edge and corner”. Score −4.64, limit −3.00.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-6.jpg" width="640" height="976" loading="lazy" alt="Macaroni (macaroni2), the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: piece broken out of the opening.">
+        <figcaption><strong>Macaroni (macaroni2), plain to see:</strong> piece broken out of the opening; the data calls the damage “small chip around edge”. Score −4.53, limit −3.00.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-7.jpg" width="640" height="976" loading="lazy" alt="Candle, the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: rim of the cup bent, wax torn there.">
+        <figcaption><strong>Candle, clear when enlarged:</strong> rim of the cup bent, wax torn there; the data calls the damage “damaged corner of packaging”. Score −4.56, limit −2.89.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-8.jpg" width="640" height="976" loading="lazy" alt="Candle, the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: faint flat dent in the wax, hardly visible.">
+        <figcaption><strong>Candle, faint:</strong> faint flat dent in the wax, hardly visible; the data calls the damage “chunk of wax missing”. Score −4.07, limit −2.89.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-9.jpg" width="640" height="976" loading="lazy" alt="Candle, the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: rough wax at the rim and a tiny spot.">
+        <figcaption><strong>Candle, faint:</strong> rough wax at the rim and a tiny spot; the data calls the damage “damaged corner of packaging, different colour spot”. Score −4.60, limit −2.89.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-10.jpg" width="640" height="976" loading="lazy" alt="Cashew, the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: patch of nearly the same colour.">
+        <figcaption><strong>Cashew, faint:</strong> patch of nearly the same colour; the data calls the damage “same colour spot”. Score −4.22, limit −2.43.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-11.jpg" width="640" height="976" loading="lazy" alt="Chewing gum, the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: two upper corners slightly cut, in shadow.">
+        <figcaption><strong>Chewing gum, faint:</strong> two upper corners slightly cut, in shadow; the data calls the damage “corner missing”. Score −4.68, limit −2.93.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/missed-12.jpg" width="640" height="976" loading="lazy" alt="Chewing gum, the whole photo above and the damage, or its largest place, enlarged below, with a blue line around it: corners cut round, scratch at the left edge.">
+        <figcaption><strong>Chewing gum, faint:</strong> corners cut round, scratch at the left edge; the data calls the damage “corner missing, scratches”. Score −4.24, limit −2.93.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="turned">
+    <h2>Good boards, turned by half</h2>
+    <p>The first model had learned which way round a board lies. An attack found this, and <a href="#new-training">new training with turned boards</a> repaired most of it.</p>
+    <figure class="video wide">
+      <video controls muted loop playsinline preload="none" width="1280" height="720"
+             poster="media/turned.jpg" data-phone-poster="media/turned-phone.jpg"
+             data-name="six good boards turned by half" aria-label="Six photos of good circuit boards turn by half. The first model then calls all six defective and marks a place in red on two of them. The new model calls all six good.">
+        <source src="media/turned-phone.mp4" type="video/mp4" media="(max-width: 699px)">
+        <source src="media/turned.mp4" type="video/mp4">
+      </video>
+      <figcaption>The first model called 548 of 2,410 good boards defective when they were turned, 535 of them only then. These six are drawn by a fixed seed from the 535. The new model calls all six good and rejects 25 of 2,410.</figcaption>
+    </figure>
+    <p>Each board is judged by a model that had not seen it. The photos are shown without their upper and lower edge; the models saw them whole. The verdict comes from the score of the whole photo, not from the map: the first model marks a place on two of the six boards.</p>
+  </section>
+
+  <section id="claude">
+    <h2>The same photos, judged by Claude</h2>
+    <p>Our inspector and Claude Sonnet 5.6, a general AI model that got 8 example photos of each product, judge the same photos. On all 360 photos <a href="#comparison-with-claude">no difference is shown</a>: seven defects were found only by our inspector and nine only by Claude.</p>
+    <figure class="video wide">
+      <video controls muted loop playsinline preload="none" width="1280" height="720"
+             poster="media/claude.jpg" data-phone-poster="media/claude-phone.jpg"
+             data-name="eight photos judged by our inspector and by Claude" aria-label="Two photos at a time, each with the map of our inspector in red. Below stand the verdict and score of our inspector and of Claude, and Claude&#x27;s reason. 1: Circuit board (pcb4), good; our inspector says good, Claude says good. 2: Circuit board (pcb4), good; our inspector says good, Claude says good. 3: Cashew, defective; our inspector says defective, Claude says defective. 4: Cashew, defective; our inspector says defective, Claude says defective. 5: Circuit board (pcb3), defective; our inspector says defective, Claude says defective. 6: Macaroni (macaroni2), good; our inspector says good, Claude says good. 7: Fried snack (fryum), defective; our inspector says defective, Claude says good. 8: Circuit board (pcb1), defective; our inspector says good, Claude says defective.">
+        <source src="media/claude-phone.mp4" type="video/mp4" media="(max-width: 699px)">
+        <source src="media/claude.mp4" type="video/mp4">
+      </video>
+      <figcaption>Six photos drawn by a fixed seed from the 360 of the comparison, then two chosen ones where only one side was right. The limits of both sides come from the same 100 good training photos of each product; above the limit means defective. The words in quotation marks are Claude’s reason. Pause to read; the table below has all reasons.</figcaption>
+    </figure>
+    <p>Replay of saved answers. The limits here differ from the ones above, because both sides got theirs from the same 100 good photos of each product. With its normal limits our inspector gives the same eight answers. The two chosen photos are the one with Claude's lowest score among the defects that only our inspector found, and a board without its pins that only Claude found.</p>
+
+    <h3>The eight photos, with Claude’s own reasons</h3>
+    <div class="table long wide" tabindex="0" role="region" aria-label="The eight photos, with Claude’s own reasons">
+      <table data-own="file of captions, entry claude">
+        <thead>
+          <tr><th scope="col">Photo</th><th scope="col">Claude’s reason</th><th scope="col">In the data</th><th scope="col">Our inspector</th><th scope="col">Claude Sonnet 5.6</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1. Circuit board (pcb4), drawn</th><td>Bottom IC pins carry bulky solder, neighbouring pins possibly bridged; all components otherwise present and aligned.</td><td>good</td><td>good, score −4.60, limit 1.32</td><td>good, score 52, limit 88</td></tr>
+          <tr><th scope="row">2. Circuit board (pcb4), drawn</th><td>All components present and aligned; silkscreen lettering on BAT- and BAT+ looks slightly speckled or worn.</td><td>good</td><td>good, score −4.83, limit 1.32</td><td>good, score 30, limit 88</td></tr>
+          <tr><th scope="row">3. Cashew, drawn</th><td>Two cashew pieces stacked or stuck together, overlapping in the centre; good examples show a single kernel.</td><td>defective: stuck together</td><td>defective, score 2.22, limit 1.38</td><td>defective, score 93, limit 75.5</td></tr>
+          <tr><th scope="row">4. Cashew, drawn</th><td>Small dark pinholes on the kernel face, notably near (667,683) and (791,582), suggesting insect or pit damage.</td><td>defective: small holes</td><td>defective, score 4.55, limit 1.38</td><td>defective, score 82, limit 75.5</td></tr>
+          <tr><th scope="row">5. Circuit board (pcb3), drawn</th><td>Solder blob/melted metal splash near bottom capacitor, right of it, extending past board's lower edge.</td><td>defective: melt</td><td>defective, score 4.56, limit −3.00</td><td>defective, score 98, limit 76.5</td></tr>
+          <tr><th scope="row">6. Macaroni (macaroni2), drawn</th><td>Four elbows with intact shapes and clean surfaces; only tiny natural specks, no chips, scratches or spots.</td><td>good</td><td>good, score −4.75, limit 0.07</td><td>good, score 8, limit 72</td></tr>
+          <tr><th scope="row">7. Fried snack (fryum), chosen</th><td>Complete wheel with six intact spokes, smooth rim and clean centre hole; no notable spots or breaks.</td><td>defective: small scratches</td><td>defective, score 4.19, limit 0.42</td><td>good (wrong), score 8, limit 53.5</td></tr>
+          <tr><th scope="row">8. Circuit board (pcb1), chosen</th><td>All four header pins are missing below the board's bottom edge; only solder points remain.</td><td>defective: missing</td><td>good (wrong), score −3.90, limit −1.97</td><td>defective, score 97, limit 78</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="report">
+    <h2>Can a trained model find defects on product photos? Results of the final test</h2>
+    <p class="date">2026-12-27, zahanych-ai</p>
+    <p><em>Version 1, 2026-12-27. It covers the trials, the cross-validation with a second network beside it, the attack on the first model, the new training, the final test on 4,328 locked photos, and the comparison with Claude. All runs are done.</em></p>
+    <h2 id="abstract">Abstract</h2>
+    <p>We want to know if one trained model can find defects on photos of twelve different products, and if training is still worth it when a general AI model can simply be asked. The photos come from VisA, a public data set by Amazon with circuit boards, candles, capsules and food. The program answers good, defective, or “a person should look”, and marks the place.</p>
+    <p><strong>It finds 96.5% of the defects in photos it had never seen.</strong> In the final test it found 463 of 480 defective parts and wrongly rejected 24 of 3,848 good ones (0.6%). It showed 5 defective parts to a person and passed 12 as good, and 6 of these 12 are plain to see. The damage in these photos was made by hand.</p>
+    <p><strong>An attack found a real weakness, and new training repaired most of it.</strong> The first model had learned which way round a board lies. With all board photos turned by half, it rejected 22.7% of the good boards. After training with boards both ways round, it is 1.0% in cross-validation. In the final test it is 1.4% when turned and 0.9% as they are, so a little of the weakness may be left.</p>
+    <p><strong>The large pretrained model beats a usual network in cross-validation.</strong> Our model, built on DINOv2, finds 697 of 720 defects and a ResNet-50 finds 660. The comparison is not quite even, because only our model learned from marked defects and had its settings tuned.</p>
+    <p><strong>Against Claude, with 8 example photos and 100 good photos of each product, no difference is shown.</strong> On 360 of the final photos, Claude Sonnet 5.6 found 170 of 180 defects and our model 168, with 5 of 180 good parts rejected by each. This does not prove that both are equal. Claude costs 0.7 US cents a photo while photos of the same product follow each other, and the trained model has no fee.</p>
+    <h2 id="motivation">Motivation</h2>
+    <p><strong>The need.</strong> Parts are checked by eye in many workshops. A camera and a program can do the routine part, if the program misses little and does not throw away good parts. A person then looks only at the doubtful ones.</p>
+    <p><strong>What makes it hard.</strong> Defects are rare and small. In our training photos 11% of the parts are defective, and in half of the defective photos the damage covers at most 0.2% of the picture. A model can also learn a habit of the data instead of the damage, and its numbers then look good for the wrong reason.</p>
+    <p><strong>What this work asks.</strong> Our target was fixed before the build: at least 95% of the defects found, and at most 2% of the good parts rejected.</p>
+    <div class="table long wide" tabindex="0" role="region" aria-label="Motivation">
+      <table>
+        <thead>
+          <tr><th scope="col">Run</th><th scope="col">Question</th><th scope="col">Why we need the answer</th><th scope="col">Answer in short</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Trials</th><td>Which way of training works best?</td><td>It fixes the settings for everything after it</td><td>whole photos, and only the last 6 of 12 blocks trained</td></tr>
+          <tr><th scope="row">Cross-validation</th><td>How good is the model on photos it has not seen, and is a usual network enough?</td><td>We may look at the locked photos only once</td><td>first model 703 of 720 defects found, ResNet-50 653</td></tr>
+          <tr><th scope="row">Attack</th><td>What does the model rely on besides the damage?</td><td>A habit of the data would break in a factory</td><td>the way a board lies: turned by half, 22.7% of the good boards are rejected</td></tr>
+          <tr><th scope="row">New training</th><td>Does training with turned boards repair it?</td><td>The weakness would have gone into the final test</td><td>yes: 1.0%, and 697 of 720 defects found</td></tr>
+          <tr><th scope="row">Final test</th><td>What holds on 4,328 locked photos?</td><td>Only photos that nobody has used can decide</td><td>463 of 480 defects found, 24 of 3,848 good parts rejected: target met</td></tr>
+          <tr><th scope="row">Comparison with Claude</th><td>Does a general AI model do as well with 8 example photos?</td><td>If it does, training needs another reason</td><td>no difference shown: 170 and 168 of 180 defects found</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="method">
+    <h2>Methodology</h2>
+    <h3 id="the-models-in-this-report">The models in this report</h3>
+    <div class="table long wide" tabindex="0" role="region" aria-label="The models in this report">
+      <table>
+        <thead>
+          <tr><th scope="col">Name</th><th scope="col">What it is</th><th scope="col">What it had seen before our tests</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Our inspector</th><td>DINOv2 (base size), a public vision model by Meta, trained further by us on real defects. One model for all 12 products</td><td>a very large collection of photos chosen by Meta, then our 6,493 training photos; in cross-validation only four fifths of them</td></tr>
+          <tr><th scope="row">The first model</th><td>the same, but trained without turned boards</td><td>the same photos</td></tr>
+          <tr><th scope="row">ResNet-50</th><td>a usual, older network for images, trained further by us in the same way; a simple comparison</td><td>a public collection of photos, then the same training photos, without the marked places of the damage</td></tr>
+          <tr><th scope="row">Claude Sonnet 5.6</th><td>a general AI model by Anthropic, asked through its API</td><td>8 example photos of each product; VisA has been public since 2022, so it may know the photos</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="how-the-inspector-works">How the inspector works</h3>
+    <ol>
+      <li>It cuts the photo into small squares and describes each one with the pretrained model.</li>
+      <li>It gives one score for the whole photo, and a map that shows where the damage is. The map was learned from places that a person had marked.</li>
+      <li>It recognises the product and takes the limit of that product. A score above the limit means defective.</li>
+      <li>Just below the limit lies a second one. Photos between the two go to a person.</li>
+    </ol>
+    <h3 id="the-photos">The photos</h3>
+    <p><strong>VisA</strong> is a public data set by Amazon (licence CC BY 4.0) with 12 products: four types of circuit boards, candles, capsules, cashews, chewing gum, two kinds of macaroni and two kinds of fried snacks. The damage was made by hand for the data. It does not come from a real production line.</p>
+    <div class="table wide" tabindex="0" role="region" aria-label="The photos">
+      <table>
+        <thead>
+          <tr><th scope="col">Part</th><th scope="col">Good</th><th scope="col">Defective</th><th scope="col">Used for</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Training part</th><td>5,773</td><td>720 (60 for each product)</td><td>training, all settings, all limits, cross-validation</td></tr>
+          <tr><th scope="row">Test part</th><td>3,848</td><td>480 (40 for each product)</td><td>the final test, once</td></tr>
+          <tr><th scope="row">Sample of the test part</th><td>180</td><td>180</td><td>the comparison with Claude</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>We use the official split of the data set. The test part was locked away before the first line of code was written.</p>
+    <h3 id="how-we-count">How we count</h3>
+    <p><strong>Labels.</strong> We take the labels of the data set as the truth and changed none, also where a “good” part looks damaged.</p>
+    <p><strong>Found and rejected.</strong> A defective part counts as found only if the answer is “defective”. A good part with that answer counts as wrongly rejected. “A person should look” counts as neither and is given beside it.</p>
+    <p><strong>Limits.</strong> One rule sets the limit of each product: at most 1 of 100 good training photos may be rejected. Each of these photos was scored by a model that had not seen it.</p>
+    <p><strong>Cross-validation.</strong> The training photos are divided into five parts. Five models are trained, each without one part, and each is judged only on the part that it has not seen. Near copies stay in the same part.</p>
+    <p><strong>Ranges.</strong> The ranges are 95% ranges. For two models on the same photos, we count what only one of them found, and give the chance that luck makes such a split.</p>
+    <p><strong>Rules first.</strong> The way of counting, the target and the program were fixed before the final test, with checksums. The first result counts, whatever it is. The rules for the comparison with Claude were fixed before Claude saw a photo of the final test, but the result of our inspector was already known then.</p>
+    <p><strong>Who did the looking.</strong> An AI agent (Claude) that had not built the program ran the final test and looked at the missed and rejected parts, with the program’s mark in view. No person has checked all of its judgements.</p>
+  </section>
+
+  <section id="experiments">
+    <h2>Experiments</h2>
+    <h3 id="trials">Trials: which way of training works best?</h3>
+    <p><strong>Why.</strong> The settings had to be fixed with short trainings, before the long ones.</p>
+    <p><strong>What we did.</strong> We trained eight versions on four fifths of the training photos, each for 500 steps instead of the later 1,200, and compared them on the remaining fifth. The measure is the order of the scores: 1 means that every defective photo scores higher than every good one (AUROC). The second measure looks harder at the few defective photos (AP).</p>
+    <div class="table wide" tabindex="0" role="region" aria-label="Trials: which way of training works best?">
+      <table>
+        <thead>
+          <tr><th scope="col">Version</th><th scope="col">AUROC</th><th scope="col">AP</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">All 12 blocks trained, large photos, mostly cut-outs</th><td>0.993</td><td>0.970</td></tr>
+          <tr><th scope="row">The same with smaller photos</th><td>0.995</td><td>0.971</td></tr>
+          <tr><th scope="row">Large photos, boards not mirrored</th><td>0.992</td><td>0.973</td></tr>
+          <tr><th scope="row">Smaller photos, whole photos only, boards not mirrored</th><td>0.998</td><td>0.984</td></tr>
+          <tr><th scope="row">The same, with made-up damage on good boards</th><td>0.997</td><td>0.977</td></tr>
+          <tr><th scope="row"><strong>The same as the fourth, only the last 6 blocks trained</strong></th><td><strong>0.998</strong></td><td><strong>0.985</strong></td></tr>
+          <tr><th scope="row">The same as the fourth, small added layers trained instead</th><td>0.995</td><td>0.972</td></tr>
+          <tr><th scope="row">The same as the fourth, pretrained model left as it is</th><td>0.947</td><td>0.802</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Result: training the last 6 blocks on whole photos.</strong> It is as good as training everything and needs half the memory. Each version was trained once, so small differences mean nothing.</p>
+    <p><strong>What it means.</strong> For the score of the whole photo, the large step is to train the pretrained model itself: left as it is, it reaches only 0.947. But its map ranks the photos almost as well as the other versions do (0.994 and 0.966). So this trial does not show that the pretrained model must be trained further. Larger photos, cut-outs and made-up damage brought nothing that we can see.</p>
+    <h3 id="cross-validation">Cross-validation: how good is it on photos it has not seen?</h3>
+    <p><strong>Why.</strong> We wanted an honest number before we used the locked photos. We also wanted to know if a usual network would do.</p>
+    <p><strong>What we did.</strong> We trained five models of each kind and judged each photo with the model that had not seen it.</p>
+    <p><strong>Result: our first model found 703 of 720 defects, ResNet-50 found 653.</strong> The first model wrongly rejected 43 of 5,773 good parts (0.7%), and ResNet-50 62 (1.1%).</p>
+    <p><strong>What it means.</strong> The target of 95% and 2% was in reach. These numbers may be a little too good, because the settings were chosen on one of the five parts. On the other four, the first model finds 97.0% of the defects and the later one 96.4%. But the comparison is not quite even. Our model also learned from the marked places of the damage, and its settings were chosen from eight trials. ResNet-50 had one usual set of settings and no marks. We compared no ready-made program for finding defects.</p>
+    <h3 id="attack">Attack: what does the model rely on besides the damage?</h3>
+    <p><strong>Why.</strong> Good numbers can come from a habit of the data. In a factory that habit is gone.</p>
+    <p><strong>What we did.</strong> An AI agent that had not built the model looked for such habits and for ways to break the program.</p>
+    <p><strong>Result: the model took the way a board lies as a sign of damage.</strong> In the data, 56 of 60 defective boards of the type pcb1 lie turned by half, but only 131 of 602 good ones. Boards were never turned in training, so the model had learned this. With all board photos turned by half, it rejected 548 of 2,410 good boards (22.7%).</p>
+    <p>The attack found more:</p>
+    <ul>
+      <li><strong>Cut-off photo files got a normal answer.</strong> Of 60 files of defective photos of which only the first 40% was left, 24 were called good. Repaired: such a file now goes to a person. A file that is damaged inside but complete in length still gets a normal answer.</li>
+      <li><strong>The mark was described too well.</strong> It overlaps with the marked damage by 0.28, not 0.53 (1 would be the same area). Our texts now say so.</li>
+      <li><strong>Good and defective parts were photographed in different light.</strong> Our model does not seem to use this. <a href="#appendix-c">Appendix C</a> has the numbers.</li>
+    </ul>
+    <p><strong>What it means.</strong> The usual numbers hide this weakness. On the photos as they are, the first model rejects only 20 of the 2,410 good boards.</p>
+    <h3 id="new-training">New training: do turned boards in training repair it?</h3>
+    <p><strong>Why.</strong> A board in a workshop can lie either way round. We did not want to publish a model that throws away every fifth good board because of that.</p>
+    <p><strong>What we did.</strong> We trained again, with boards turned by half every second time and nothing else changed. We had fixed the rule for taking the new model before: at most 3% of the good boards rejected when turned, at least 95% of the defects found, and at most 2% of the good parts rejected.</p>
+    <p><strong>Result: the weakness is gone in cross-validation, and the rule is met.</strong></p>
+    <!-- The numbers of this chart are the ones that turned.py dinov2 dinov2_turned prints from the saved answers. -->
+    <figure class="chart">
+      <p><strong>Good boards turned by half: 22.7% rejected before the new training, 1.0% after</strong> (cross-validation, 2,410 good boards turned by half; limits from the photos as they are)</p>
+      <svg class="for-wide" data-own="turned.py, saved answers" viewBox="0 0 520 332" role="img" aria-label="Bar chart: share of good boards that the model calls defective when they are turned by half. all four, first model: 548 of 2,410 good boards rejected (22.7%); all four, new model: 25 of 2,410 good boards rejected (1.0%); pcb1, first model: 34 of 602 good boards rejected (5.6%); pcb1, new model: 4 of 602 good boards rejected (0.7%); pcb2, first model: 243 of 601 good boards rejected (40.4%); pcb2, new model: 10 of 601 good boards rejected (1.7%); pcb3, first model: 146 of 604 good boards rejected (24.2%); pcb3, new model: 5 of 604 good boards rejected (0.8%); pcb4, first model: 125 of 603 good boards rejected (20.7%); pcb4, new model: 6 of 603 good boards rejected (1.0%). The limit was 3%." font-family="inherit" font-size="16" fill="currentColor">
+        <rect x="78" y="6" width="14" height="14" rx="3" fill="var(--first)"/><text x="99" y="19">first model</text><rect x="208" y="6" width="14" height="14" rx="3" fill="var(--second)"/><text x="229" y="19">new model</text>
+        <text x="0" y="68" font-weight="700">all four</text>
+        <g><title>all four, first model: 548 of 2,410 good boards rejected (22.7%)</title><path d="M78 46h196.1q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-196.1z" fill="var(--first)"/><text x="285.1" y="60" font-weight="700">22.7%</text></g>
+        <g><title>all four, new model: 25 of 2,410 good boards rejected (1.0%)</title><path d="M78 64h5.1q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-5.1z" fill="var(--second)"/><text x="111.4" y="78" font-weight="700">1.0%</text></g>
+        <text x="0" y="122">pcb1</text>
+        <g><title>pcb1, first model: 34 of 602 good boards rejected (5.6%)</title><path d="M78 100h45.7q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-45.7z" fill="var(--first)"/><text x="134.7" y="114">5.6%</text></g>
+        <g><title>pcb1, new model: 4 of 602 good boards rejected (0.7%)</title><path d="M78 118h2.9q2.9 0 2.9 2.9v10.2q0 2.9 -2.9 2.9h-2.9z" fill="var(--second)"/><text x="111.4" y="132">0.7%</text></g>
+        <text x="0" y="176">pcb2</text>
+        <g><title>pcb2, first model: 243 of 601 good boards rejected (40.4%)</title><path d="M78 154h351.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-351.8z" fill="var(--first)"/><text x="440.8" y="168">40.4%</text></g>
+        <g><title>pcb2, new model: 10 of 601 good boards rejected (1.7%)</title><path d="M78 172h10.6q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-10.6z" fill="var(--second)"/><text x="111.4" y="186">1.7%</text></g>
+        <text x="0" y="230">pcb3</text>
+        <g><title>pcb3, first model: 146 of 604 good boards rejected (24.2%)</title><path d="M78 208h208.7q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-208.7z" fill="var(--first)"/><text x="297.7" y="222">24.2%</text></g>
+        <g><title>pcb3, new model: 5 of 604 good boards rejected (0.8%)</title><path d="M78 226h3.6q3.6 0 3.6 3.6v8.7q0 3.6 -3.6 3.6h-3.6z" fill="var(--second)"/><text x="111.4" y="240">0.8%</text></g>
+        <text x="0" y="284">pcb4</text>
+        <g><title>pcb4, first model: 125 of 603 good boards rejected (20.7%)</title><path d="M78 262h178.4q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-178.4z" fill="var(--first)"/><text x="267.4" y="276">20.7%</text></g>
+        <g><title>pcb4, new model: 6 of 603 good boards rejected (1.0%)</title><path d="M78 280h4.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-4.8z" fill="var(--second)"/><text x="111.4" y="294">1.0%</text></g>
+        <path d="M78 40V304" stroke="var(--line)"/>
+        <path d="M104.4 40V304" stroke="var(--quiet)" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <text x="78" y="324" fill="var(--quiet)">limit 3%</text>
+      </svg>
+      <svg class="for-phone" data-own="turned.py, saved answers" viewBox="0 0 360 332" role="img" aria-label="Bar chart: share of good boards that the model calls defective when they are turned by half. all four, first model: 548 of 2,410 good boards rejected (22.7%); all four, new model: 25 of 2,410 good boards rejected (1.0%); pcb1, first model: 34 of 602 good boards rejected (5.6%); pcb1, new model: 4 of 602 good boards rejected (0.7%); pcb2, first model: 243 of 601 good boards rejected (40.4%); pcb2, new model: 10 of 601 good boards rejected (1.7%); pcb3, first model: 146 of 604 good boards rejected (24.2%); pcb3, new model: 5 of 604 good boards rejected (0.8%); pcb4, first model: 125 of 603 good boards rejected (20.7%); pcb4, new model: 6 of 603 good boards rejected (1.0%). The limit was 3%." font-family="inherit" font-size="15" fill="currentColor">
+        <rect x="66" y="6" width="14" height="14" rx="3" fill="var(--first)"/><text x="86" y="19">first model</text><rect x="190" y="6" width="14" height="14" rx="3" fill="var(--second)"/><text x="210" y="19">new model</text>
+        <text x="0" y="68" font-weight="700">all four</text>
+        <g><title>all four, first model: 548 of 2,410 good boards rejected (22.7%)</title><path d="M66 46h116.3q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-116.3z" fill="var(--first)"/><text x="193.3" y="60" font-weight="700">22.7%</text></g>
+        <g><title>all four, new model: 25 of 2,410 good boards rejected (1.0%)</title><path d="M66 64h2.7q2.7 0 2.7 2.7v10.5q0 2.7 -2.7 2.7h-2.7z" fill="var(--second)"/><text x="88.9" y="78" font-weight="700">1.0%</text></g>
+        <text x="0" y="122">pcb1</text>
+        <g><title>pcb1, first model: 34 of 602 good boards rejected (5.6%)</title><path d="M66 100h25.9q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-25.9z" fill="var(--first)"/><text x="102.9" y="114">5.6%</text></g>
+        <g><title>pcb1, new model: 4 of 602 good boards rejected (0.7%)</title><path d="M66 118h1.8q1.8 0 1.8 1.8v12.5q0 1.8 -1.8 1.8h-1.8z" fill="var(--second)"/><text x="88.9" y="132">0.7%</text></g>
+        <text x="0" y="176">pcb2</text>
+        <g><title>pcb2, first model: 243 of 601 good boards rejected (40.4%)</title><path d="M66 154h209.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-209.8z" fill="var(--first)"/><text x="286.8" y="168">40.4%</text></g>
+        <g><title>pcb2, new model: 10 of 601 good boards rejected (1.7%)</title><path d="M66 172h4.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-4.8z" fill="var(--second)"/><text x="88.9" y="186">1.7%</text></g>
+        <text x="0" y="230">pcb3</text>
+        <g><title>pcb3, first model: 146 of 604 good boards rejected (24.2%)</title><path d="M66 208h123.8q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-123.8z" fill="var(--first)"/><text x="200.8" y="222">24.2%</text></g>
+        <g><title>pcb3, new model: 5 of 604 good boards rejected (0.8%)</title><path d="M66 226h2.2q2.2 0 2.2 2.2v11.6q0 2.2 -2.2 2.2h-2.2z" fill="var(--second)"/><text x="88.9" y="240">0.8%</text></g>
+        <text x="0" y="284">pcb4</text>
+        <g><title>pcb4, first model: 125 of 603 good boards rejected (20.7%)</title><path d="M66 262h105.6q4.0 0 4.0 4.0v8.0q0 4.0 -4.0 4.0h-105.6z" fill="var(--first)"/><text x="182.6" y="276">20.7%</text></g>
+        <g><title>pcb4, new model: 6 of 603 good boards rejected (1.0%)</title><path d="M66 280h2.6q2.6 0 2.6 2.6v10.7q0 2.6 -2.6 2.6h-2.6z" fill="var(--second)"/><text x="88.9" y="294">1.0%</text></g>
+        <path d="M66 40V304" stroke="var(--line)"/>
+        <path d="M81.9 40V304" stroke="var(--quiet)" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <text x="66" y="324" fill="var(--quiet)">limit 3%</text>
+      </svg>
+      <figcaption>Share of good boards that the model calls defective, by type of board</figcaption>
+    </figure>
+    <div class="table wide" tabindex="0" role="region" aria-label="New training: do turned boards in training repair it?">
+      <table>
+        <thead>
+          <tr><th scope="col">Photos</th><th scope="col">Measure</th><th scope="col">First model</th><th scope="col">New model</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">As they are</th><td>Defects found, of 720</td><td>703 (97.6%)</td><td>697 (96.8%)</td></tr>
+          <tr><th scope="row">As they are</th><td>Good parts rejected, of 5,773</td><td>43 (0.7%)</td><td>44 (0.8%)</td></tr>
+          <tr><th scope="row">All turned by half</th><td>Defects found, of 720</td><td>694 (96.4%)</td><td>698 (96.9%)</td></tr>
+          <tr><th scope="row">All turned by half</th><td>Good parts rejected, of 5,773</td><td>574 (9.9%)</td><td>46 (0.8%)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The new model finds six defects fewer on the photos as they are. It lost 8 and gained 2, which can be luck (11 in 100). ResNet-50, trained again in the same way, found 660 of 720 and rejected 57. Of the defects, 50 were found only by our model and 13 only by ResNet-50, which luck gives about 3 times in a million.</p>
+    <p><strong>What it means.</strong> The repair may have cost a little on the boards: the new model finds 230 of 240 defective boards, and the first one found 236. This can be luck. Boards at other angles, such as a quarter turn, were not tried.</p>
+    <h3 id="final-test">Final test: what holds on 4,328 locked photos?</h3>
+    <p><strong>Why.</strong> We had used the training photos for every decision. Only photos that nobody has used can confirm the numbers.</p>
+    <p><strong>What we did.</strong> An AI agent that had not built the program ran it once on the locked photos, with a frozen program and frozen limits.</p>
+    <p><strong>Result: 463 of 480 defects found, 24 of 3,848 good parts rejected.</strong> The target is met.</p>
+    <div class="table wide" tabindex="0" role="region" aria-label="Final test: what holds on 4,328 locked photos?">
+      <table>
+        <thead>
+          <tr><th scope="col">Photos</th><th scope="col">Answer “defective”</th><th scope="col">“A person should look”</th><th scope="col">Answer “good”</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">480 defective parts</th><td>463 (96.5%, range 94.4 to 97.8)</td><td>5</td><td>12</td></tr>
+          <tr><th scope="row">3,848 good parts</th><td>24 (0.6%, range 0.4 to 0.9)</td><td>14</td><td>3,810</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The range for the defects starts at 94.4%, just below the target of 95%.</p>
+    <p><strong>What it misses.</strong> Six of the 12 defective parts that passed as good are plain to see. One is a board without its four pins, one lacks a pin and one lacks two small parts. One board has a dark spot on the socket, and two macaroni are chipped.</p>
+    <p><strong>What it rejects wrongly.</strong> The agent looked at 20 of the 24 rejected good parts. Ten of them look damaged and four carry lint or dirt. We changed no label for this.</p>
+    <p><strong>Turned boards again.</strong> Of 1,606 good boards, it rejects 22 when they are turned by half and 14 as they are. This can be luck (8 in 100), but some of the old weakness may be left.</p>
+    <p><strong>The mark.</strong> The strongest small square of the map touches the damage in 94% of the defective photos, and in 98% it touches it or lies right beside it. The exact point that the program gives is the middle of that square, and it lies on the damage in only 58%. The marked area is larger than the damage (overlap 0.27).</p>
+    <p><strong>What it means.</strong> The numbers of the cross-validation hold on new photos of the same products and the same camera. If 2 of 100 parts are defective, about 3 of 4 rejected parts are truly defective.</p>
+    <h3 id="comparison-with-claude">Comparison with Claude: is training still worth it?</h3>
+    <p><strong>Why.</strong> One can ask why anybody should train a model at all. If a general model does as well with a few examples, the answer cannot be “it finds more”.</p>
+    <p><strong>What we did.</strong> For each product, Claude Sonnet 5.6 got 8 example photos from the training part, 4 good and 4 defective, with the kind and the place of the damage. Then it judged 30 photos of each product from the final test, 360 in all. It gave a score from 0 to 100 and a short reason. The limits of both sides come from the same 100 good training photos of each product, by the same rule.</p>
+    <p><strong>Result: no difference is shown.</strong></p>
+    <div class="table wide" tabindex="0" role="region" aria-label="Comparison with Claude: is training still worth it?">
+      <table>
+        <thead>
+          <tr><td></td><th scope="col">Our inspector</th><th scope="col">Claude Sonnet 5.6</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Defects found, of 180</th><td>168 (93.3%)</td><td>170 (94.4%)</td></tr>
+          <tr><th scope="row">Good parts wrongly rejected, of 180</th><td>5 (2.8%)</td><td>5 (2.8%)</td></tr>
+          <tr><th scope="row">Defects found or shown to a person, of 180</th><td>174</td><td>177</td></tr>
+          <tr><th scope="row">Good parts shown to a person, of 180</th><td>1</td><td>10</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Seven defects were found only by our inspector, nine only by Claude, and three by neither. Luck gives a split at least this uneven in 8 of 10 cases. With the limits that it is delivered with, from all its good training photos, our inspector finds 172 of 180 and also rejects 5.</p>
+    <p><strong>How sure is this?</strong> Not very, with 360 photos. Claude found 1.1 points more. The 95% range goes from 2.8 points fewer to 9.4 points more defects for Claude. This range leans a little towards Claude; with the limits held fixed it goes from 3.3 fewer to 5.6 more. VisA has been public since 2022, so Claude may have seen these photos before. Our inspector had one advantage: its settings were chosen from eight trials, while Claude’s instructions were written once and not tuned. Claude had others: it saw the photos at full size and got examples of the right product.</p>
+    <p><strong>What it means.</strong> We cannot show that training finds more defects than asking Claude. But there are other reasons to train: no fee for each photo, speed, and photos that stay in the house.</p>
+  </section>
+
+  <section id="discussion">
+    <h2>Discussion</h2>
+    <h3 id="three-ways-to-inspect">Three ways to inspect</h3>
+    <div class="table long wide" tabindex="0" role="region" aria-label="Three ways to inspect">
+      <table>
+        <thead>
+          <tr><td></td><th scope="col">Our inspector</th><th scope="col">ResNet-50</th><th scope="col">Claude Sonnet 5.6</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Needed before the first photo</th><td>300 to 604 good and 60 defective photos of each product, the damage marked by a person; about an hour of training</td><td>the same photos, no marks</td><td>8 example photos and 100 good photos of each product; $8.50 once for all 12 products</td></tr>
+          <tr><th scope="row">Defects found</th><td>96.5% in the final test; 168 of 180 in the comparison</td><td>91.7%, cross-validation only</td><td>170 of 180 in the comparison</td></tr>
+          <tr><th scope="row">Good parts rejected</th><td>0.6% in the final test; 5 of 180 in the comparison</td><td>1.0%, cross-validation only</td><td>5 of 180 in the comparison</td></tr>
+          <tr><th scope="row">Fee for a photo</th><td>none</td><td>none</td><td>0.7 US cents in a series, about 4.6 cents for a single photo</td></tr>
+          <tr><th scope="row">Time for a photo</th><td>0.04 seconds with a graphics card, about 0.7 without</td><td>not measured</td><td>half of the answers within 2.5 seconds, the slowest 5.9</td></tr>
+          <tr><th scope="row">Photos leave the house</th><td>no</td><td>no</td><td>yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The work of people, the computer and the electricity are not counted. Claude is cheap in a series because the API keeps the examples for five minutes.</p>
+    <p><strong>When to ask Claude.</strong> It fits few photos, new products, and products that change often. Nobody has to collect dozens of defects first. 10,000 photos in a series cost about $74.</p>
+    <p><strong>When to train.</strong> It fits many photos, a fast line, a place without internet, and photos that must not leave the house. It pays off only if enough photos of defects exist.</p>
+    <p><strong>Both can follow each other.</strong> One could start with Claude, collect the defects that it finds, and train later. This is an idea, and we have not tested it.</p>
+    <p><strong>Why our inspector looks worse in the comparison.</strong> It rejected 2.8% of the good parts there and 0.6% in the whole final test. Five of its 24 wrong rejections happen to be among the 180 good photos that were drawn. Five or more come up in only 4 of 1,000 draws. We repeated the draw from its fixed starting number and got the same photos, so we take it as bad luck. How often Claude would reject a good part in the whole test is not known.</p>
+  </section>
+
+  <section id="limits">
+    <div class="limits">
+      <h3>What limits these results</h3>
+      <ul>
+        <li><strong>The damage was made by hand.</strong> Real defects from a production line can look different.</li>
+        <li><strong>Same camera, same products.</strong> Training and test photos come from the same 12 products. A new product needs its own photos and a new training.</li>
+        <li><strong>The labels are not perfect.</strong> Some “good” parts look damaged, and we changed nothing.</li>
+        <li><strong>The model gives an answer to everything.</strong> It does not notice that a photo shows none of the 12 products.</li>
+        <li><strong>It misses plain defects at times,</strong> such as a board without its pins. Where a missed defect is dangerous, it does not replace a person.</li>
+        <li><strong>The comparison with Claude is small,</strong> and Claude may have seen the photos before.</li>
+      </ul>
+    </div>
+    <h3 id="what-could-come-next">What could come next</h3>
+    <p>Three questions are open, and we have tested none of them:</p>
+    <ol>
+      <li>How does it do on photos from a real production line? This needs the parts and the camera of a real factory.</li>
+      <li>Would better instructions, more examples or a larger Claude model beat our inspector? Claude Opus 5.6, at twice the price, was not tried.</li>
+      <li>Does it hold for boards that lie at other angles?</li>
+    </ol>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <ol>
+      <li><strong>The trained inspector works on these photos.</strong> On 4,328 locked photos it found 463 of 480 defects (96.5%) and wrongly rejected 24 of 3,848 good parts (0.6%). The target of 95% and 2% is met, but the 95% range for the defects starts at 94.4%, just below it. The damage was made by hand, so this says little about a real production line.</li>
+      <li><strong>It still misses plain defects.</strong> Six of the 12 defective parts that passed as good are plain to see, in the judgement of the AI agent that looked at them.</li>
+      <li><strong>Good numbers can hide a wrong reason.</strong> The first model scored as well as the new one, but it rejected 22.7% of the good boards when they were turned by half. Only the attack showed this. After new training it is 1.0% in cross-validation and 1.4% in the final test.</li>
+      <li><strong>Our model beats the usual network</strong> in cross-validation, with 697 against 660 of 720 defects found. It had more help, so part of the gain may come from the marked damage and the tuned settings.</li>
+      <li><strong>On 360 photos no difference to Claude is shown.</strong> It found 170 defects and our inspector 168, with 5 good parts rejected by each. This does not prove that both are equal.</li>
+      <li><strong>For a real job,</strong> we would ask first how many photos there are, how fast the line is and whether photos may leave the house. On these photos the share of defects found did not decide between asking and training. On the parts of a real factory it can, so we would measure both there first.</li>
+    </ol>
+  </section>
+
+  <section id="appendix">
+    <h2>Appendix</h2>
+    <details id="appendix-a">
+      <summary><h3>A. The 12 defective parts that passed as good</h3></summary>
+      <p>Looked at by an AI agent (Claude) that had not built the program, with the program’s mark in view.</p>
+      <div class="table long wide" tabindex="0" role="region" aria-label="A. The 12 defective parts that passed as good">
+        <table>
+          <thead>
+            <tr><th scope="col">Product</th><th scope="col">Damage in the data</th><th scope="col">What can be seen</th><th scope="col">How plain</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">pcb1</th><td>part missing</td><td>all four pins missing</td><td>plain</td></tr>
+            <tr><th scope="row">pcb2</th><td>part missing</td><td>two small parts missing</td><td>plain</td></tr>
+            <tr><th scope="row">pcb3</th><td>part missing</td><td>one of three pins missing</td><td>plain</td></tr>
+            <tr><th scope="row">pcb4</th><td>something extra</td><td>large dark disc or hole on the metal socket</td><td>plain</td></tr>
+            <tr><th scope="row">macaroni1</th><td>chip at edge and corner</td><td>notch broken out of the opening</td><td>plain</td></tr>
+            <tr><th scope="row">macaroni2</th><td>small chip at the edge</td><td>piece broken out of the opening</td><td>plain</td></tr>
+            <tr><th scope="row">Candle</th><td>damaged corner of the packaging</td><td>rim of the cup bent, wax torn</td><td>when enlarged</td></tr>
+            <tr><th scope="row">Candle</th><td>chunk of wax missing</td><td>flat dent in the wax</td><td>faint</td></tr>
+            <tr><th scope="row">Candle</th><td>damaged corner, spot of another colour</td><td>rough wax at the rim, a tiny spot</td><td>faint</td></tr>
+            <tr><th scope="row">Cashew</th><td>spot of the same colour</td><td>patch of nearly the same colour</td><td>faint</td></tr>
+            <tr><th scope="row">Chewing gum</th><td>corner missing</td><td>two corners slightly cut, in shadow</td><td>faint</td></tr>
+            <tr><th scope="row">Chewing gum</th><td>corner missing, scratches</td><td>corners cut round, scratch at the edge</td><td>faint</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Five more defective parts went to a person: two capsules, a cashew, a fried snack and a board. Two of these are plain to see.</p>
+    </details>
+    <details id="appendix-b">
+      <summary><h3>B. Final test by product</h3></summary>
+      <div class="table wide" tabindex="0" role="region" aria-label="B. Final test by product">
+        <table>
+          <thead>
+            <tr><th scope="col">Product</th><th scope="col">Defects found, of 40</th><th scope="col">Good parts rejected</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Candle</th><td>37</td><td>2 of 400</td></tr>
+            <tr><th scope="row">Capsules</th><td>38</td><td>0 of 241</td></tr>
+            <tr><th scope="row">Cashew</th><td>38</td><td>4 of 200</td></tr>
+            <tr><th scope="row">Chewing gum</th><td>38</td><td>2 of 201</td></tr>
+            <tr><th scope="row">Fried snack (fryum)</th><td>39</td><td>0 of 200</td></tr>
+            <tr><th scope="row">Fried snack, pipe-shaped (pipe_fryum)</th><td>40</td><td>0 of 200</td></tr>
+            <tr><th scope="row">macaroni1</th><td>39</td><td>1 of 400</td></tr>
+            <tr><th scope="row">macaroni2</th><td>39</td><td>1 of 400</td></tr>
+            <tr><th scope="row">pcb1</th><td>39</td><td>5 of 402</td></tr>
+            <tr><th scope="row">pcb2</th><td>39</td><td>3 of 400</td></tr>
+            <tr><th scope="row">pcb3</th><td>39</td><td>4 of 402</td></tr>
+            <tr><th scope="row">pcb4</th><td>38</td><td>2 of 402</td></tr>
+            <tr><th scope="row"><strong>All</strong></th><td><strong>463 of 480</strong></td><td><strong>24 of 3,848</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>With 40 defects for each product, one more or fewer is 2.5 points. So the products cannot be ranked by this table. The model recognised the product on all 4,328 photos.</p>
+    </details>
+    <details id="appendix-c">
+      <summary><h3>C. Other habits of the data</h3></summary>
+      <p>All numbers are for the new model, on the training photos.</p>
+      <ul>
+        <li><strong>Light.</strong> A very simple model that sees each photo as only 8 × 6 blurred points already finds 289 of 720 defects and rejects 58 of 5,773 good parts. So the light alone gives something away. Our model does not seem to use it. With the light of the other group it finds 697 of 720 as before, and of 720 good photos it rejects 9 instead of 7.</li>
+        <li><strong>Damage painted over.</strong> 431 of 720 defective photos are still called defective when the damage is painted over. Of 720 good photos painted at such a place, 310 are. Painting leaves traces, so this neither proves nor excludes a further habit.</li>
+        <li><strong>One type of board.</strong> Of the defective pcb4 boards, 59 of 60 carry the print “FC-75”, but only 55 of 603 good ones. The model rejects 3 of these 55 and 2 of the other 548. So this print may still count a little as damage.</li>
+      </ul>
+    </details>
+    <details id="appendix-d">
+      <summary><h3>D. Speed</h3></summary>
+      <div class="table wide" tabindex="0" role="region" aria-label="D. Speed">
+        <table>
+          <thead>
+            <tr><th scope="col">Where</th><th scope="col">Time for one photo</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Graphics card of a laptop (RTX 5080), PyTorch</th><td>44 ms</td></tr>
+            <tr><th scope="row">Processor, 8 threads, PyTorch</th><td>about 0.6 s</td></tr>
+            <tr><th scope="row">Processor, 8 threads, ONNX Runtime</th><td>about 0.7 s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Reading the file is included. Other programs kept the processor busy, so its times are upper limits. On 120 photos no answer differed between the three.</p>
+    </details>
+    <details id="appendix-e">
+      <summary><h3>E. Rules, changes and where things are</h3></summary>
+      <ul>
+        <li><strong>The delivered model is a sixth one.</strong> The five models of the cross-validation each miss a fifth of the photos. The delivered one learned from all 6,493, and only the final test measured it.</li>
+        <li><strong>Changed during the cross-validation.</strong> A lowest limit was added while the first five models were being measured. Without it the new model finds 698 defects instead of 697, and rejects 59 good parts instead of 44.</li>
+        <li><strong>Frozen program.</strong> Checksums were taken before the final test and compared before and after it. Nothing had changed.</li>
+        <li><strong>An exact tie.</strong> One defective part of the comparison lies exactly on Claude’s limit. By the rule, only a score above the limit counts, so it is not counted as found.</li>
+        <li><strong>Where things are.</strong> Program, tests, all answers and scores lie in the folder <code>photo-quality-inspector</code>, and the trained model lies beside it. The code is not public yet. The photos are not included.</li>
+      </ul>
+    </details>
+    <details id="appendix-f">
+      <summary><h3>F. Training time and cost</h3></summary>
+      <div class="table wide" tabindex="0" role="region" aria-label="F. Training time and cost">
+        <table>
+          <thead>
+            <tr><th scope="col">Training</th><th scope="col">Models</th><th scope="col">Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Trials</th><td>8</td><td>2.9</td></tr>
+            <tr><th scope="row">First model</th><td>6</td><td>3.7</td></tr>
+            <tr><th scope="row">ResNet-50, first</th><td>5</td><td>0.8</td></tr>
+            <tr><th scope="row">New model</th><td>6</td><td>0.9</td></tr>
+            <tr><th scope="row">ResNet-50, with turned boards</th><td>5</td><td>0.4</td></tr>
+            <tr><th scope="row"><strong>All</strong></th><td><strong>30</strong></td><td><strong>8.8</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The lines are rounded, so they add up to 8.7. All trainings ran on one laptop. The first model took about four times as long as the new one with the same number of steps, probably because the computer was too hot. This was not measured.</p>
+      <p>The training cost no fee. The comparison with Claude cost $11.19: $8.50 for the practice photos and $2.68 for the 360 final ones, with a cent lost to rounding.</p>
+    </details>
+  </section>
+
+</main>
+
+<footer data-own="names of the licences, dates">
+  <h2>Licences and credits</h2>
+  <p>The product photos come from <a href="https://github.com/amazon-science/spot-diff">VisA</a> by Zou, Jeong, Pemula, Zhang and Dabeer (<a href="https://arxiv.org/abs/2207.14315">paper</a>, ECCV 2022), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Photos cropped, resized, turned and marked by us.</p>
+  <p>The trained model is built on <a href="https://github.com/facebookresearch/dinov2">DINOv2</a> by Meta, <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</p>
+  <p>The code is not public yet.</p>
+  <p>This work is not connected with Anthropic, Zapier, Amazon or Meta. These pages set no cookies, have no trackers and load nothing from other sites. They are hosted on GitHub Pages; <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub stores the IP address of every visitor</a> for security.</p>
+  <p>zahanych-ai, last changed 2026-12-28</p>
+</footer>
+</body>
+</html>
